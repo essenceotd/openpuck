@@ -173,6 +173,21 @@ extern TypeCfg g_type[ET_COUNT];
 #define PS_RIGHT 2
 #define PS_MAX 2
 extern uint8_t g_padStickCfg[ET_COUNT][2];
+
+// Trackpad click -> button mapping, per emulated type: {left pad, right pad}, 0 = off, 1 = on. A clicked pad
+// presses one of four buttons chosen by where the finger sits: the left pad becomes the D-pad, the right pad
+// becomes the face buttons (Y up, A down, X left, B right). Same tail-only storage rule as g_padStickCfg.
+extern uint8_t g_padDpadCfg[ET_COUNT][2];
+
+// What each zone of a mapped pad presses. Zones are up/down/left/right and the center; each holds a button
+// code from tritonFromCode() (the same codes the back paddles use), 0 = nothing. Per emulated type and pad.
+#define PAD_ZONES 5
+#define PZ_UP 0
+#define PZ_DOWN 1
+#define PZ_LEFT 2
+#define PZ_RIGHT 3
+#define PZ_CENTER 4
+extern uint8_t g_padMapCfg[ET_COUNT][2][PAD_ZONES];
 extern uint8_t
 	g_etype; // etypeForMode(g_usbMode), resolved at boot (ET_NONE for puck modes)
 
@@ -189,6 +204,10 @@ extern uint8_t g_rumble;
 extern uint8_t g_ledBright;
 // Live mirror of g_padStickCfg[g_etype]: {left pad, right pad} -> stick (PS_*).
 extern uint8_t g_padStick[2];
+// Live mirror of g_padDpadCfg[g_etype]: {left pad, right pad} -> buttons.
+extern uint8_t g_padDpad[2];
+// Live mirror of g_padMapCfg[g_etype]: [pad][zone] -> button code.
+extern uint8_t g_padMap[2][PAD_ZONES];
 
 // Copy g_type[g_etype] into the live mirrors above (safe defaults when g_etype == ET_NONE).
 void applyActiveType();

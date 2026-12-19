@@ -96,6 +96,8 @@ struct PuckInput {
 	int16_t lx, ly, rx, ry; // sticks (int16, center 0)
 	uint8_t lt, rt; // triggers scaled 0..255 (trigU8)
 	int16_t lpx, lpy, rpx, rpy; // left / right trackpad coords (int16)
+	// analog finger pressure per pad (report 0x45 offsets 0x16 / 0x1C); ~0 untouched, a firm press ~6000
+	int16_t lpress, rpress;
 	int16_t ax, ay, az; // accelerometer
 	int16_t gx, gy, gz; // gyroscope
 

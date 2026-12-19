@@ -6,6 +6,7 @@
 #include "haptics.h"
 #include "puck_hid.h" // g_cmdCapture (suppress I45 during feature-command capture)
 #include "controllers.h"
+#include "gamepad_util.h"
 #include "status_led.h"
 #include "fault_diag.h"
 #include "usb_mount.h" // modeSwitchReboot()
@@ -624,6 +625,63 @@ uint8_t rfConnTx(uint8_t ch, uint8_t s1, const uint8_t *payload, uint8_t plen,
 									24);
 						}
 
+						// Pad pressure sits past the pad coordinates, so a short report that stops after them
+						// must not be read; hold the last value instead.
+						{
+							bool ts47 =
+								rep[0] ==
+								OPK_TRITON_REPORT_STATE_TIMESTAMP;
+							if (tlen >=
+							    (ts47 ? 32 : 30)) {
+								g_in[g_curSlot]
+									.lpress = (int16_t)s16off(
+									rep,
+									ts47 ? 22 :
+									       20);
+								g_in[g_curSlot]
+									.rpress = (int16_t)s16off(
+									rep,
+									ts47 ? 28 :
+									       26);
+							}
+						}
+						// Trackpad click -> D-pad / face buttons. Skipped while back-4 is held so a pad click
+						// can't fire the mode-switch chord. Apply to g_in (stream modes) and rep (push modes)
+						// alike; XOR the delta so unrelated bits (e.g. the Steam+Y mask above) stay as-is.
+						if ((g_padDpad[0] ||
+						     g_padDpad[1]) &&
+						    (bb & CHORD_BACK4) !=
+							    CHORD_BACK4) {
+							uint32_t ob =
+								g_in[g_curSlot]
+									.buttons;
+							uint32_t nb = padDpadApply(
+								(uint8_t)
+									g_curSlot,
+								ob,
+								g_in[g_curSlot]
+									.lpx,
+								g_in[g_curSlot]
+									.lpy,
+								g_in[g_curSlot]
+									.rpx,
+								g_in[g_curSlot]
+									.rpy,
+								g_in[g_curSlot]
+									.lpress,
+								g_in[g_curSlot]
+									.rpress);
+							g_in[g_curSlot].buttons =
+								nb;
+							uint32_t d = ob ^ nb;
+							for (int i = 0; i < 4;
+							     i++)
+								((uint8_t *)rep)
+									[2 + i] ^=
+									(uint8_t)(d >>
+										  (8 *
+										   i));
+						}
 						// IMU lives at report bytes 0x22..0x2D (rep[34..45]). Decode it ONLY when a FULL 46-byte report was
 						// actually received -- bounded by `end` (the received length), NOT sizeof(rfrx). The outer gate is
 						// tlen>=28 (enough for buttons/sticks/pads, which end at rep[27]), so a short 0x45 (button-only, or

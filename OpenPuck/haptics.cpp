@@ -579,6 +579,15 @@ bool rfConnFlushRelay(uint8_t ch, uint8_t s1)
 	return have; // true = a relay frame went out this cycle (its reply is harvested as input, above)
 }
 
+void padClickHaptic(uint8_t slot, uint8_t side)
+{
+	if (!g_padHaptics || !g_hapticRelay || slot >= NSLOT ||
+	    haptic82Blocked(slot))
+		return;
+	const uint8_t click[3] = { side, 0x01, 0xFA };
+	relayEnqueue(0x82, click, sizeof click, true, slot);
+}
+
 void hapticReinit(uint8_t slot)
 {
 	// TODO: This function is only ever called from WebUSB in debug mode
@@ -734,7 +743,11 @@ void hapticTask()
 
 		// In puck mode Steam owns haptics; skip id9 steering.
 		if (!modeIsPuck(g_usbMode)) {
-			bool wantAuto = (g_padHaptics != 0);
+			// A pad mapped to buttons gets its click feel from padClickHaptic() instead; the
+			// autonomous layer would add tracking ticks while the finger slides, so it stays
+			// off. (id9 is per-controller, not per-pad: an unmapped pad loses its ticks too.)
+			bool wantAuto = g_padHaptics != 0 && !g_padDpad[0] &&
+					!g_padDpad[1];
 			for (int s = 0; s < NSLOT; s++) {
 				if (!g_slot[s].used || !hapticLinkUp(s)) {
 					// re-land id9 on the next (re)connect: a fresh controller defaults to

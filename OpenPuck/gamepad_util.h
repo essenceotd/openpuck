@@ -62,6 +62,18 @@ void padStickBlend(uint32_t b, int16_t lpx, int16_t lpy, int16_t rpx,
 		   int16_t rpy, int16_t *lx, int16_t *ly, int16_t *rx,
 		   int16_t *ry);
 
+// Trackpad click -> button mapping (WebUI g_padDpad). A pad counts as clicked on the hardware click bit OR
+// on a "soft press": finger pressure past PAD_PRESS_ON while touched, held until it falls under PAD_PRESS_OFF.
+// Native Steam does the same (never waits for the hardware click), which is why waiting for the click bit felt
+// much heavier. A clicked pad presses ONE button chosen by the
+// dominant axis of the finger position at the moment the click starts: left pad -> D-pad, right pad ->
+// Y/A/X/B (up/down/left/right). A press in the middle of the pad is its own zone: Select on the left pad,
+// Start on the right. The click bit is consumed so the host doesn't also see a pad click. The
+// direction stays latched until the click releases, so dragging mid-click can't flip it. slot keys the
+// latch (round-robin polling interleaves slots); b is the TB_* word, returned with the mapping applied.
+uint32_t padDpadApply(uint8_t slot, uint32_t b, int16_t lpx, int16_t lpy,
+		      int16_t rpx, int16_t rpy, int16_t lpress, int16_t rpress);
+
 // g_in[slot] sticks with padStickBlend applied -- what every emulated mode should send to the host.
 void slotSticks(uint8_t slot, int16_t *lx, int16_t *ly, int16_t *rx,
 		int16_t *ry);

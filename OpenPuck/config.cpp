@@ -44,6 +44,20 @@ uint8_t g_etype = ET_NONE;
 // Trackpad -> stick mapping, off for every type by default (pads keep their touch/mouse behavior).
 uint8_t g_padStickCfg[ET_COUNT][2] = {};
 uint8_t g_padStick[2] = { PS_OFF, PS_OFF };
+uint8_t g_padDpadCfg[ET_COUNT][2] = {};
+uint8_t g_padDpad[2] = {};
+
+// Left pad = D-pad with Select in the middle; right pad = Y/A/X/B with Start in the middle. Codes are the
+// 1-based button codes of tritonFromCode(): 12..15 D-pad up/down/left/right, 9 Select side, 10 Start side,
+// 4/1/3/2 = Y/A/X/B.
+#define PAD_MAP_DEFAULT { { 12, 13, 14, 15, 9 }, { 4, 1, 3, 2, 10 } }
+uint8_t g_padMapCfg[ET_COUNT][2][PAD_ZONES] = {
+	PAD_MAP_DEFAULT,
+	PAD_MAP_DEFAULT,
+	PAD_MAP_DEFAULT,
+	PAD_MAP_DEFAULT,
+};
+uint8_t g_padMap[2][PAD_ZONES] = PAD_MAP_DEFAULT;
 
 // Live mirrors of the active type (puck modes use the harmless defaults below).
 uint8_t g_abSwap = 0;
@@ -68,6 +82,7 @@ void applyActiveType()
 		g_rumble = 1;
 		g_ledBright = 0;
 		g_padStick[0] = g_padStick[1] = PS_OFF;
+		g_padDpad[0] = g_padDpad[1] = 0;
 		return;
 	}
 	const TypeCfg &t = g_type[g_etype];
@@ -80,6 +95,11 @@ void applyActiveType()
 	g_ledBright = t.ledBright;
 	g_padStick[0] = g_padStickCfg[g_etype][0];
 	g_padStick[1] = g_padStickCfg[g_etype][1];
+	g_padDpad[0] = g_padDpadCfg[g_etype][0];
+	g_padDpad[1] = g_padDpadCfg[g_etype][1];
+	for (int p = 0; p < 2; p++)
+		for (int z = 0; z < PAD_ZONES; z++)
+			g_padMap[p][z] = g_padMapCfg[g_etype][p][z];
 }
 // poll rate defaults to POLL_US_DEFAULT (250 Hz), matching the real Valve puck (see config.h). The
 // delivered report rate equals the poll rate (fresh IMU in every reply). Live-adjustable via console
@@ -111,6 +131,10 @@ struct Cfg {
 	// autonomous controller power-off on host sleep (see haptics.h g_suspendOff). 0/1; 0xFF (short
 	// pre-tail file) -> compiled default (on)
 	uint8_t suspendOff;
+	// per-type trackpad click -> D-pad / face buttons: [et][0] = left pad, [et][1] = right pad (0/1)
+	uint8_t padDpad[ET_COUNT][2];
+	// per-type, per-pad zone -> button code (see g_padMapCfg)
+	uint8_t padMap[ET_COUNT][2][PAD_ZONES];
 }; // rsvd0 = ex-padSmooth, now the one-shot debug-CDC arm
 
 // Shortest cfg.bin we still accept: the layout as of CFG_MAGIC 0xCF, i.e. everything before the appended tail.
@@ -138,11 +162,18 @@ void saveCfg()
 		    g_chordDpad[3] },
 		  {},
 		  g_rumbleStyle,
-		  g_suspendOff };
+		  g_suspendOff,
+		  {},
+		  {} };
 	for (int i = 0; i < ET_COUNT; i++) {
 		c.type[i] = g_type[i];
 		c.padStick[i][0] = g_padStickCfg[i][0];
 		c.padStick[i][1] = g_padStickCfg[i][1];
+		c.padDpad[i][0] = g_padDpadCfg[i][0];
+		c.padDpad[i][1] = g_padDpadCfg[i][1];
+		for (int p = 0; p < 2; p++)
+			for (int z = 0; z < PAD_ZONES; z++)
+				c.padMap[i][p][z] = g_padMapCfg[i][p][z];
 	}
 	InternalFS.remove(CFG_FILE);
 	File f(InternalFS);
@@ -209,6 +240,21 @@ void loadCfg()
 					if (c.padStick[i][k] <= PS_MAX)
 						g_padStickCfg[i][k] =
 							c.padStick[i][k];
+			// Pad->D-pad mapping: same 0xFF-means-unset handling as above.
+			for (int i = 0; i < ET_COUNT; i++)
+				for (int k = 0; k < 2; k++)
+					if (c.padDpad[i][k] <= 1)
+						g_padDpadCfg[i][k] =
+							c.padDpad[i][k];
+			// Zone bindings: 0xFF (file predates this field) or a code past the button vocabulary
+			// keeps the compiled default.
+			for (int i = 0; i < ET_COUNT; i++)
+				for (int p = 0; p < 2; p++)
+					for (int z = 0; z < PAD_ZONES; z++)
+						if (c.padMap[i][p][z] <= 20)
+							g_padMapCfg[i][p][z] =
+								c.padMap[i][p]
+									[z];
 			// grow a short file to the current layout on the next save
 			if (got < (int)sizeof c)
 				consume = true;

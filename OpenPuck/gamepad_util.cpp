@@ -105,6 +105,74 @@ void padStickBlend(uint32_t b, int16_t lpx, int16_t lpy, int16_t rpx,
 	}
 }
 
+// Pad coords are s16 centered on 0 (+y = up, same as the sticks). A press this close to the middle is
+// ambiguous between all four directions, so it is its own zone instead.
+#define PAD_DPAD_DEADZONE 12288
+// Soft-press thresholds in pad-pressure units (a firm press reads ~6000). Measured from native Steam's
+// click haptics: it fires on the way up at ~2100 and on the way down at ~1200, so the gap is hysteresis.
+#define PAD_PRESS_ON 2100
+#define PAD_PRESS_OFF 1200
+
+// Button code -> TB_* for a pad zone. The panel labels codes 9 and 10 as the Select side (Back / Minus /
+// Create) and the Start side (Start / Plus / Options). TB_MENU and TB_VIEW are named backwards in triton.h
+// (TB_MENU is Select, TB_VIEW is Start), so those two are mapped here to match the labels the user sees.
+static uint32_t padZoneButton(uint8_t code)
+{
+	if (code == 9)
+		return TB_MENU;
+	if (code == 10)
+		return TB_VIEW;
+	return tritonFromCode(code);
+}
+
+uint32_t padDpadApply(uint8_t slot, uint32_t b, int16_t lpx, int16_t lpy,
+		      int16_t rpx, int16_t rpy, int16_t lpress, int16_t rpress)
+{
+	static const uint32_t CLICK[2] = { TB_LPADC, TB_RPADC };
+	static const uint32_t TOUCH[2] = { TB_LPADT, TB_RPADT };
+	// 0 = nothing latched, else 1 + zone index (4 = center)
+	static uint8_t latch[NSLOT][2] = {};
+	// pad currently counted as pressed (soft press or hardware click)
+	static bool down[NSLOT][2] = {};
+	const int16_t px[2] = { lpx, rpx };
+	const int16_t py[2] = { lpy, rpy };
+	const int16_t pr[2] = { lpress, rpress };
+
+	if (slot >= NSLOT)
+		return b;
+	for (int pad = 0; pad < 2; pad++) {
+		if (!g_padDpad[pad])
+			continue;
+		bool hw = (b & CLICK[pad]) != 0;
+		bool touched = (b & TOUCH[pad]) != 0;
+		bool pressed = hw ||
+			       (touched &&
+				pr[pad] >= (down[slot][pad] ? PAD_PRESS_OFF :
+							      PAD_PRESS_ON));
+		down[slot][pad] = pressed;
+		b &= ~CLICK[pad];
+		if (!pressed) {
+			if (latch[slot][pad])
+				padClickHaptic(slot, (uint8_t)pad);
+			latch[slot][pad] = 0;
+			continue;
+		}
+		if (!latch[slot][pad]) {
+			int32_t x = px[pad], y = py[pad];
+			int32_t ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+			int dir = (ax < PAD_DPAD_DEADZONE &&
+				   ay < PAD_DPAD_DEADZONE) ?
+					  4 :
+				  (ay >= ax) ? (y > 0 ? 0 : 1) :
+					       (x < 0 ? 2 : 3);
+			latch[slot][pad] = (uint8_t)(1 + dir);
+			padClickHaptic(slot, (uint8_t)pad);
+		}
+		b |= padZoneButton(g_padMap[pad][latch[slot][pad] - 1]);
+	}
+	return b;
+}
+
 void slotSticks(uint8_t slot, int16_t *lx, int16_t *ly, int16_t *rx,
 		int16_t *ry)
 {

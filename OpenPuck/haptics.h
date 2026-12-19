@@ -104,6 +104,12 @@ extern uint8_t
 extern uint16_t
 	g_hapticBlockMs; // block duration in ms (default HAPTIC_BLOCK_MS_DEFAULT)
 
+// Trackpad click feel for a pad mapped to buttons (g_padDpad): the same discrete 0x82 click the PlayStation
+// modes use. A long 0x81 pulse on its own (2.5 ms) drove the whole-controller rumble motors instead.
+// side = which pad's actuator: 0 = left, 1 = right (the first byte of the 0x82 payload). Steam sends the
+// same haptic on the press and on the release.
+void padClickHaptic(uint8_t slot, uint8_t side);
+
 // anything still queued (xinput uses it to pace rumble re-queues)
 bool relayPending();
 extern uint8_t g_relayOp; // relay frame opcode (E3 poll)
