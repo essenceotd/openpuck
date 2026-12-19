@@ -147,9 +147,9 @@ static void hidGyroBuild(uint8_t usbSlot, uint8_t slot, uint8_t out[63])
 	psPadClickEdge(slot, (b & (TB_LPADC | TB_RPADC)) != 0);
 	// A pad mapped to a stick must NOT also report as a touchpad contact -- the host would read the same
 	// finger twice (stick deflection AND a cursor drag).
-	bool lTouch = g_padStick[0] == PS_OFF &&
+	bool lTouch = g_padStick[0] == PS_OFF && !g_padDpad[0] &&
 		      ((b & TB_LPADT) || (b & TB_LPADC)),
-	     rTouch = g_padStick[1] == PS_OFF &&
+	     rTouch = g_padStick[1] == PS_OFF && !g_padDpad[1] &&
 		      ((b & TB_RPADT) || (b & TB_RPADC));
 	memset(out, 0, 63);
 	int16_t lx, ly, rx, ry;

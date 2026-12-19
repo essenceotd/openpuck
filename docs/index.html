@@ -676,6 +676,17 @@ const typeEls = []; // one entry per TYPE_DEFS: {sec, tab, activeDot, back[], qa
 const PAD_STICK_FIELD0 = 80;
 const PAD_STICK_OPTS = [[0,"Off (touchpad)"],[1,"Left stick"],[2,"Right stick"]];
 const PAD_STICK_LABELS = ["Left trackpad \u2192 stick","Right trackpad \u2192 stick"];
+// trackpad CLICK -> buttons (blob v23, fields 88..95): left pad = D-pad, right pad = face buttons
+const PAD_DPAD_FIELD0 = 88;
+const PAD_DPAD_LABELS = ["Left trackpad click","Right trackpad click"];
+// zone -> button bindings for a mapped pad (blob v24, fields 104..143): field = 104 + et*10 + pad*5 + zone.
+// Each select holds a button code from the same vocabulary as the back paddles (TYPE_DEFS labels).
+const PAD_MAP_FIELD0 = 104;
+const PAD_ZONE_NAMES = ["Up","Down","Left","Right","Center"];
+// rows are shown clockwise (up, right, down, left, center); field ids keep the firmware zone order above
+const PAD_ZONE_ORDER = [0,3,1,2,4];
+const PAD_MAP_PREFIX = ["Left pad","Right pad"];
+const PAD_DPAD_OPTS = [[[0,"Off"],[1,"D-pad (up/down/left/right)"]],[[0,"Off"],[1,"Face buttons (Y/A/X/B)"]]];
 function mkSelect(def, includeNone){
   const sel=document.createElement("select");
   if(includeNone){ const o=document.createElement("option"); o.value=0; o.textContent="— none —"; sel.appendChild(o); }
@@ -703,7 +714,7 @@ function setTab(et){
     tab.onclick=()=>setTab(et); bar.appendChild(tab);
     // panel
     const sec=document.createElement("div"); sec.style.cssText="background:#0e1017;border:1px solid #232a3a;border-radius:8px;padding:12px 14px;display:none";
-    const rec={sec,tab,activeDot:tab.querySelector(".active-dot"),back:[],qam:null,abSwap:null,pad:null,led:null,ledV:null,rumble:null,padStick:[]};
+    const rec={sec,tab,activeDot:tab.querySelector(".active-dot"),back:[],qam:null,abSwap:null,pad:null,led:null,ledV:null,rumble:null,padStick:[],padDpad:[],padMap:[],padMapRows:[]};
     // A/B swap + trackpad haptics + rumble toggles
     const tog=document.createElement("div"); tog.className="row";
     tog.innerHTML='<label>A/B + X/Y swap</label>';
@@ -750,6 +761,27 @@ function setTab(et){
       row.appendChild(sel); sec.appendChild(row);
       sel.addEventListener("change",()=>setField(PAD_STICK_FIELD0+et*2+pad, +sel.value));
       rec.padStick.push(sel);
+    }
+    // trackpad click -> D-pad / face buttons (one select per pad)
+    for(let pad=0; pad<2; pad++){
+      const row=document.createElement("div"); row.className="row";
+      const lab=document.createElement("label"); lab.textContent=PAD_DPAD_LABELS[pad]; row.appendChild(lab);
+      const sel=document.createElement("select");
+      for(const [v,lbl] of PAD_DPAD_OPTS[pad]){ const o=document.createElement("option"); o.value=v; o.textContent=lbl; sel.appendChild(o); }
+      row.appendChild(sel); sec.appendChild(row);
+      sel.addEventListener("change",()=>setField(PAD_DPAD_FIELD0+et*2+pad, +sel.value));
+      rec.padDpad.push(sel);
+    }
+    // what each zone of a mapped pad presses (one select per zone)
+    for(let pad=0; pad<2; pad++){
+      for(const z of PAD_ZONE_ORDER){
+        const row=document.createElement("div"); row.className="row";
+        const lab=document.createElement("label"); lab.textContent=PAD_MAP_PREFIX[pad]+" \u2014 "+PAD_ZONE_NAMES[z]; row.appendChild(lab);
+        const sel=mkSelect(def,true); row.appendChild(sel); sec.appendChild(row);
+        sel.addEventListener("change",()=>setField(PAD_MAP_FIELD0+et*10+pad*5+z, +sel.value));
+        // indexed by field order (pad*5+zone), not display order, so readback and backup stay in step
+        rec.padMap[pad*5+z]=sel; rec.padMapRows[pad*5+z]=row;
+      }
     }
     host.appendChild(sec); typeEls.push(rec);
   });
@@ -1542,6 +1574,10 @@ function applyBlob(p){
 
   // per-type trackpad->stick mapping (blob v20, firmware p[187..194] -> JS p[185..192])
   const padStickCap=(p[0]>=20 && p.length>192);
+  // per-type trackpad click->buttons mapping (blob v23, firmware p[197..204] -> JS p[195..202])
+  const padDpadCap=(p[0]>=23 && p.length>202);
+  // per-type trackpad zone bindings (blob v24, firmware p[205..244] -> JS p[203..242])
+  const padMapCap=(p[0]>=24 && p.length>242);
   const gitDirty=(p.length>38?p[38]:0); let buildId="";
   for(let i=39;i<51 && i<p.length && p[i];i++) buildId+=String.fromCharCode(p[i]);
   $("#stBuild").innerHTML = buildId
@@ -1571,6 +1607,16 @@ function applyBlob(p){
         // hidden entirely on firmware too old to speak the mapping, so the panel never shows a dead control
         sel.parentNode.classList.toggle("hide", !padStickCap);
         if(padStickCap && document.activeElement!==sel) sel.value=p[185+et*2+pad];
+      });
+      rec.padDpad.forEach((sel,pad)=>{
+        sel.parentNode.classList.toggle("hide", !padDpadCap);
+        if(padDpadCap && document.activeElement!==sel) sel.value=p[195+et*2+pad];
+      });
+      rec.padMap.forEach((sel,i)=>{
+        // hidden on firmware without bindings, and for a pad whose click mapping is off (nothing to bind)
+        const on=padMapCap && p[195+et*2+Math.floor(i/5)]!==0;
+        rec.padMapRows[i].classList.toggle("hide", !on);
+        if(padMapCap && document.activeElement!==sel) sel.value=p[203+et*10+i];
       });
       // dot marks the type matching the current puck mode
       rec.activeDot.style.display = (et===activeEt) ? "" : "none";
@@ -1694,6 +1740,10 @@ function buildBackup(p, bp){
     const t={back:[p[q],p[q+1],p[q+2],p[q+3]], qam:p[q+4], abSwap:p[q+5], pad:p[q+6], led:p[q+7], rumble:p[q+8]};
     // pad->stick mapping only exists from protocol v20; omit on older pucks so a restore can't replay defaults
     if(p[0]>=21 && p.length>192) t.padStick=[p[185+et*2],p[186+et*2]];
+    // click->buttons mapping only exists from protocol v23
+    if(p[0]>=23 && p.length>202) t.padDpad=[p[195+et*2],p[196+et*2]];
+    // zone bindings only exist from protocol v24
+    if(p[0]>=24 && p.length>242) t.padMap=Array.from({length:10},(_,i)=>p[203+et*10+i]);
     types.push(t); }
   const cfg={ mode:p[1], mDiv:p[2], mFric:p[3], persistMode:p[22], chord:[p[23],p[24],p[25]], types };
   // D-pad chords only exist from protocol v18, the Switch gyro mapping from v19; omit the keys entirely on
@@ -1755,7 +1805,9 @@ async function importBackup(file){
   const lizardN=(Array.isArray(c.lizardMap) && lizardCapable())?Math.min(c.lizardMap.length,LZ_MAX):0;
   const baseN=6 + (Array.isArray(c.chordD)?4:0) + (c.swGyroLegacy!==undefined?1:0);
   const padStickN=Array.isArray(c.types)?c.types.slice(0,typeN).filter(t=>Array.isArray(t.padStick)).length*2:0;
-  const total=baseN + typeN*9 + padStickN + lizardN + 4 + 1;
+  const padDpadN=Array.isArray(c.types)?c.types.slice(0,typeN).filter(t=>Array.isArray(t.padDpad)).length*2:0;
+  const padMapN=Array.isArray(c.types)?c.types.slice(0,typeN).filter(t=>Array.isArray(t.padMap)).length*10:0;
+  const total=baseN + typeN*9 + padStickN + padDpadN + padMapN + lizardN + 4 + 1;
   let step=0, stage="";
   const tick=()=>modalStage(stage, Math.min(99,Math.floor(step*100/total)));
   try{
@@ -1794,7 +1846,9 @@ async function importBackup(file){
         await sf(40+et*9+4, t.qam); await sf(40+et*9+5, t.abSwap?1:0);
         await sf(40+et*9+6, t.pad?1:0); await sf(40+et*9+7, t.led);
         await sf(40+et*9+8, t.rumble!==undefined?t.rumble:1);
-        if(Array.isArray(t.padStick)){ await sf(PAD_STICK_FIELD0+et*2, t.padStick[0]); await sf(PAD_STICK_FIELD0+et*2+1, t.padStick[1]); } }
+        if(Array.isArray(t.padStick)){ await sf(PAD_STICK_FIELD0+et*2, t.padStick[0]); await sf(PAD_STICK_FIELD0+et*2+1, t.padStick[1]); }
+        if(Array.isArray(t.padDpad)){ await sf(PAD_DPAD_FIELD0+et*2, t.padDpad[0]); await sf(PAD_DPAD_FIELD0+et*2+1, t.padDpad[1]); }
+        if(Array.isArray(t.padMap)){ for(let i=0;i<10;i++) await sf(PAD_MAP_FIELD0+et*10+i, t.padMap[i]); } }
       log("settings replayed ("+(baseN+typeN*9)+" fields)");
     } else { log("settings replayed ("+baseN+" fields — no per-type config in this backup)"); }
     // restore the lizard map if the backup includes it (version 2+) and the puck speaks v16+.

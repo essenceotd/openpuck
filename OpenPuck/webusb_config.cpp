@@ -105,7 +105,12 @@ static bool boardCommand(uint8_t op)
 //                [v21: p[53] rumble strength as PERCENT/2 (field 22, revived); p[195] rumble style
 //                 (field 39, RUMBLE_STYLE_* in haptics.h)]
 //                [v22: p[196] RF recovery status/journal transport capability marker (0x52)]
-#define WB_PAYLEN 195
+//                [v23: p[197..204] per-type trackpad click->buttons map, 4x2B {left pad, right pad} (0/1)]
+//                [v24: p[205..244] per-type zone bindings, 4x2x5B [et][pad][up,down,left,right,center] button codes;
+//                 lizard map accepts the LZ_BTN_*PAD_* zone trigger bits]
+#define WB_PAYLEN 243
+// first settings field of the per-type trackpad zone bindings
+#define PAD_MAP_FIELD0 104
 // The blob send is drop-on-full (never blocks loop), so the vendor TX FIFO MUST be able to hold a whole blob
 // -- otherwise tud_vendor_write_available() never reaches the frame size and EVERY frame is dropped (blank
 // panel / stale mappings). The Makefile sets -DCFG_TUD_VENDOR_TX_BUFSIZE=256; guard it here so a build without
@@ -132,7 +137,10 @@ static void webusbSendBlob()
 
 	// clang-format off
 	// protocol version
-	// (21 = +rumble style (field 39, blob p[195]) and the REVIVED rumble-strength field 22 at blob p[53], 
+	// (24 = +per-zone button bindings for the trackpad mapping (fields 104..143, blob p[205..244]) and
+	// trackpad-zone trigger bits in the lizard map;
+	// 23 = +per-type trackpad click->D-pad/face-button mapping (fields 88..95, blob p[197..204]);
+	// 21 = +rumble style (field 39, blob p[195]) and the REVIVED rumble-strength field 22 at blob p[53], 
 	// now carrying percent/2; 
 	// 22 = +RF recovery capability marker at blob p[196];
 	// 20 = +per-type trackpad->stick mapping (fields 80..87, blob p[187..194]); 
@@ -154,7 +162,7 @@ static void webusbSendBlob()
 	// 7 = +raw accel; 
 	// 6 = +swPro120/gyroScale)
 	// clang-format on
-	p[2] = 22;
+	p[2] = 24;
 	p[3] = g_usbMode;
 	p[4] = (uint8_t)g_mDiv;
 	p[5] = (uint8_t)g_mFric;
@@ -340,6 +348,17 @@ static void webusbSendBlob()
 	// v22: append-only RF recovery transport capability. p[181] remains the
 	// upstream Steam Machine toggle; older RF builds used that byte for 0x52.
 	p[196] = 0x52;
+	// v23: per-type trackpad click -> D-pad / face buttons, {left pad, right pad} per emulated type
+	for (int et = 0; et < ET_COUNT; et++) {
+		p[197 + et * 2] = g_padDpadCfg[et][0];
+		p[198 + et * 2] = g_padDpadCfg[et][1];
+	}
+	// v24: per-type trackpad zone bindings
+	for (int et = 0; et < ET_COUNT; et++)
+		for (int pad = 0; pad < 2; pad++)
+			for (int z = 0; z < PAD_ZONES; z++)
+				p[205 + et * 10 + pad * 5 + z] =
+					g_padMapCfg[et][pad][z];
 	// CRITICAL: usb_web.write() SPINS (`while (remain && _connected) yield();`) until the IN FIFO drains or the
 	// panel disconnects. If the panel holds the WebUSB interface open but stops reading its IN endpoint -- a
 	// backgrounded tab, or the host briefly not servicing transferIn under load -- the FIFO never empties and
@@ -1130,6 +1149,25 @@ void webusbPoll()
 					n -= need;
 					continue;
 				}
+				// 104..143: per-type trackpad zone binding, field = 104 + et*10 + pad*5 + zone; value =
+				// a button code (0 = nothing, up to 20). 96..101 belong to RF recovery.
+				if (f >= PAD_MAP_FIELD0 &&
+				    f < PAD_MAP_FIELD0 + ET_COUNT * PAD_ZONES * 2) {
+					uint8_t i = (uint8_t)(f - PAD_MAP_FIELD0),
+						et = (uint8_t)(i / 10),
+						pad = (uint8_t)((i % 10) / 5),
+						z = (uint8_t)(i % 5);
+					if (et < ET_COUNT && v <= 20) {
+						g_padMapCfg[et][pad][z] = v;
+						if (et == g_etype)
+							applyActiveType();
+					}
+					saveCfg();
+					g_blobRequest = true;
+					memmove(buf, buf + need, n - need);
+					n -= need;
+					continue;
+				}
 				switch (f) {
 				case 1:
 					g_mDiv = v < 4 ? 4 : v;
@@ -1241,6 +1279,26 @@ void webusbPoll()
 						pad = (uint8_t)((f - 80) % 2);
 					if (et < ET_COUNT && v <= PS_MAX) {
 						g_padStickCfg[et][pad] = v;
+						if (et == g_etype)
+							applyActiveType();
+					}
+					break;
+				}
+
+				// 88..95: per-type trackpad click -> D-pad/face buttons, field = 88 + et*2 + pad
+				// (pad 0 = left, 1 = right; value 0 = off, 1 = on).
+				case 88:
+				case 89:
+				case 90:
+				case 91:
+				case 92:
+				case 93:
+				case 94:
+				case 95: {
+					uint8_t et = (uint8_t)((f - 88) / 2),
+						pad = (uint8_t)((f - 88) % 2);
+					if (et < ET_COUNT && v <= 1) {
+						g_padDpadCfg[et][pad] = v;
 						if (et == g_etype)
 							applyActiveType();
 					}

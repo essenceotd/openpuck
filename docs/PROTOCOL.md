@@ -511,6 +511,20 @@ A mapped pad **blends** with its stick: while the pad is touched each axis repor
 sources is deflected further from center (signed); an untouched pad contributes nothing and the physical
 stick passes straight through. A mapped pad also stops reporting as a touchpad contact / mouse.
 
+From version 23 the tail carries the per-type trackpad **press-to-button** mapping at payload bytes 197..204
+(`{left pad, right pad}` per type, `0` off / `1` on), set with `0x02 <88 + type*2 + pad> <value>`. A mapped
+pad presses one button chosen by where the finger is when it presses: up / down / left / right, or the
+center. A pad counts as pressed on its hardware click bit or on a soft press: finger pressure (report `0x45`
+pad-press field) past 2100 while touched, held until it falls under 1200 (the thresholds native Steam fires its
+click haptics at). The press and the release each send the pad-click haptic, and a mapped pad stops reporting
+as a touchpad contact.
+
+From version 24 the tail carries what each zone presses, at payload bytes 205..244, indexed
+`[type][pad][zone]` with zones up, down, left, right, center. Set with
+`0x02 <104 + type*10 + pad*5 + zone> <button code>`. Codes are the back-paddle button codes (`0` = nothing,
+`1..20`); code 9 is the Select side and 10 the Start side. Defaults: left pad D-pad with Select in the middle,
+right pad Y / A / X / B with Start in the middle.
+
 
 ### 10.1 Backup / clone (bond export & import)
 
