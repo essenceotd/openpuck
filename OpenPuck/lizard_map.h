@@ -52,6 +52,11 @@
 #define LZ_BTN_RSTICK_LF (1ULL << 37) // rx < -12000
 #define LZ_BTN_RSTICK_DN (1ULL << 38) // ry < -12000
 #define LZ_BTN_RSTICK_UP (1ULL << 39) // ry >  12000
+// Trackpad press zones: bit 40 + pad*5 + zone, pad 0 = left / 1 = right, zone in PZ_* order (up, down,
+// left, right, center). A pad with any zone bound has its click bit (TB_*PADC) consumed, so the press
+// fires its zone instead of a pad-click binding as well.
+#define LZ_BTN_PAD_ZONE(pad, zone) (1ULL << (40 + (pad) * 5 + (zone)))
+#define LZ_BTN_PAD_ZONES(pad) (0x1FULL << (40 + (pad) * 5))
 // ---- binding v2 (24 bytes) ----
 // trigMask: any matching bit activates the binding.
 // holdMask: all matching bits must also be held.
@@ -63,7 +68,7 @@ struct LizardBinding {
 	uint64_t holdMask; // physical/virtual button bits: all-of (AND guard)
 };
 static_assert(sizeof(LizardBinding) == 24, "LizardBinding v2 layout changed");
-#define LZ_MAX_BINDINGS 32u
+#define LZ_MAX_BINDINGS 64u
 
 struct LizardMap {
 	uint8_t count;

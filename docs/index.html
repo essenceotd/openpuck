@@ -60,6 +60,77 @@
   #log{font:12px ui-monospace,Menlo,monospace;color:var(--mut);white-space:pre-wrap;margin-top:8px;max-height:140px;overflow:auto}
   .hide{display:none}
 
+  /* ---- controller binder ---- */
+  .ctrl-views{display:grid;grid-template-columns:1fr;gap:12px;margin:10px auto 6px;max-width:760px}
+  .ctrl-fig{margin:0;background:#0b0d13;border:1px solid #232a3a;border-radius:10px;padding:8px 8px 6px}
+  .ctrl-fig figcaption{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+  svg.ctrl{display:block;width:100%;overflow:visible}
+  .ctrl-body{fill:#121722;stroke:#2c3448;stroke-width:1.5}
+  .ctrl-decor{fill:none!important;stroke:#2c3448;stroke-width:1.2;pointer-events:none}
+  .cp .ctrl-decor{stroke:#4a5571}
+  .cp-lead{stroke:#3a4358;stroke-width:.8;fill:none!important}
+  .cp.virt rect{stroke-dasharray:3 2}
+  .cp.bound .cp-lead{stroke:#2f6b52}
+  .cp.nolabel .cp-lead{display:none}
+  .cp{cursor:pointer;outline:none}
+  .cp :is(rect,circle,path){fill:#1a2130;stroke:#4a5571;stroke-width:1.3;transition:fill .12s,stroke .12s}
+  .cp.bound :is(rect,circle,path){stroke:var(--acc);fill:#15261f}
+  .cp:hover :is(rect,circle,path){fill:#1b2740;stroke:var(--acc2)}
+  .cp:focus-visible :is(rect,circle,path){stroke:var(--acc2);stroke-width:2.5}
+  .cp.fixed{cursor:default}
+  .cp.fixed.why{cursor:help}
+  .cp.fixed :is(rect,circle,path){fill:#151a25;stroke:#2c3448}
+  .cp-lab{font-size:10px;fill:var(--fg);dominant-baseline:middle;pointer-events:none;user-select:none}
+  .cp-lab.inner{fill:var(--fg)}
+  .cp.fixed .cp-lab{fill:#5d6780}
+  .cp:not(.bound):not(.fixed) .cp-lab{fill:var(--mut)}
+  .pickrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:4px 0;padding:7px 10px;
+    background:#151b28;border:1px solid #2a3245;border-radius:8px;text-align:left;font-size:13px}
+  .pickrow.static{cursor:default}
+  .pickrow.static:hover{border-color:#2a3245}
+  .pickrow .pickbtn{flex:0 1 auto}
+  .pickrow-val{color:var(--acc);font-weight:600;text-align:right}
+  .pickrow-val.empty{color:var(--mut);font-weight:400}
+  button.pickrow:not(.static)::after{content:"›";color:var(--mut);margin-left:6px}
+  .picker-back{padding:3px 8px;margin:0 0 8px;font-size:12px;background:none;border-color:transparent;color:var(--acc2)}
+  .padsvg.small{max-width:170px;margin:4px auto}
+  .padsvg.dim{opacity:.45}
+  .lzadv{margin-top:14px;border-top:1px solid #272d3d;padding-top:10px}
+  .lzadv>summary{cursor:pointer;color:var(--acc2);font-size:13px}
+  /* ---- trackpad zone diagrams + binding pickers ---- */
+  .zone-block{margin:14px 0 4px}
+  .padpair{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+  .padcard{background:#0b0d13;border:1px solid #232a3a;border-radius:10px;padding:10px 12px 12px;transition:opacity .15s}
+  .padcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:6px}
+  .padcard-head button{padding:4px 12px}
+  .padcard.off .padsvg{opacity:.38}
+  .padsvg{display:block;width:100%;max-width:230px;margin:0 auto;overflow:visible}
+  .pz path,.pz circle{fill:#151b28;stroke:#313a4f;stroke-width:1.5;transition:fill .12s,stroke .12s}
+  .pz{cursor:pointer;outline:none}
+  .pz:hover path,.pz:hover circle{fill:#1b2740;stroke:var(--acc2)}
+  .pz:focus-visible path,.pz:focus-visible circle{stroke:var(--acc);stroke-width:2.5}
+  .pz text{text-anchor:middle;dominant-baseline:middle;pointer-events:none;user-select:none}
+  .pz-val{font-size:12.5px;font-weight:600;fill:var(--fg)}
+  .pz.empty .pz-val{fill:#4d566b;font-weight:400}
+  .picker{position:absolute;z-index:60;width:min(380px,calc(100vw - 16px));background:var(--card);border:1px solid #36405a;
+    border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 44px rgba(0,0,0,.55)}
+  .picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .picker-x{padding:2px 8px;background:none;border-color:transparent;color:var(--mut)}
+  .picker-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  .chip-grp{margin:0 0 10px}
+  .chip-grp .colhead{margin:0 0 5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{padding:5px 11px;border-radius:99px;font-size:12.5px;background:#151b28;border:1px solid #313a4f}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#062018;font-weight:600}
+  .pickbtn{padding:5px 11px;font-size:13px;background:#0e1017;border-color:#313a4f;text-align:left}
+  .pickbtn.empty{color:var(--mut);border-style:dashed}
+  .lzrow{border:1px solid #232a3a;border-radius:8px;padding:9px;margin:7px 0;background:#0e1017}
+  .kbrec{border:1px dashed #36405a;border-radius:10px;padding:14px 10px;text-align:center;outline:none}
+  .kbrec.rec{border-color:var(--acc2);border-style:solid;background:#111a2b}
+  .kbcaps{font-size:15px;min-height:26px;color:var(--mut)}
+  kbd{display:inline-block;min-width:24px;padding:2px 8px;border:1px solid #445071;border-bottom-width:3px;border-radius:6px;
+    background:#1c2333;color:var(--fg);font:600 13px ui-monospace,Menlo,monospace}
+
   /* ---- controller slot tabs ---- */
   .slot-tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
   .slot-tab{display:flex;align-items:center;gap:7px;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;background:#0e1017;border:1px solid #232a3a;color:var(--mut);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
@@ -340,14 +411,19 @@
 
     <div class="card" id="lizardCard" style="display:none">
       <h2>Lizard / desktop mapping</h2>
-      <p class="note" style="margin-top:0">Keyboard, mouse &amp; media bindings for <strong>Lizard (always)</strong> mode — each row maps a controller input to a desktop action. (Steam-mode seamless lizard, when Steam is closed, keeps the built-in default behavior and is not affected by this map.) Edits apply after <strong>Save to device</strong>.</p>
-      <div id="lizardList"></div>
-      <div class="row" style="margin:12px 0 0;flex-wrap:wrap;gap:8px">
-        <button id="lzAdd">+ Add binding</button>
-        <button id="lzSave" class="primary">Save to device</button>
-        <button id="lzReload">Reload</button>
-        <button id="lzReset" style="margin-left:auto">Reset to defaults</button>
-      </div>
+      <p class="note" style="margin-top:0">Keyboard, mouse &amp; media bindings for <strong>Lizard (always)</strong> mode — click a control to choose what it does on the desktop. Changes are saved to the puck as you make them. (Steam-mode seamless lizard, when Steam is closed, keeps the built-in default behavior and is not affected by this map.)</p>
+      <div id="lzBinder"></div>
+      <details class="lzadv">
+        <summary>All bindings (advanced)</summary>
+        <p class="note">Every binding as a list, including ones with several trigger inputs. Edits here apply after <strong>Save to device</strong>.</p>
+        <div id="lizardList"></div>
+        <div class="row" style="margin:12px 0 0;flex-wrap:wrap;gap:8px">
+          <button id="lzAdd">+ Add binding</button>
+          <button id="lzSave" class="primary">Save to device</button>
+          <button id="lzReload">Reload</button>
+          <button id="lzReset" style="margin-left:auto">Reset to defaults</button>
+        </div>
+      </details>
       <p class="note" id="lzStatus" style="margin-top:8px">—</p>
     </div>
 
@@ -636,7 +712,7 @@ const LZ_OUT_LABELS = {0:"(disabled)", 1:"Keyboard key", 2:"Mouse button", 3:"Mo
 // Controller input bits (triton.h TB_* + virtual left-stick deflection bits). Single-bit triggers only.
 const LZ_BTNS = [
   [0x1,"A"],[0x2,"B"],[0x4,"X"],[0x8,"Y"],
-  [0x10,"QAM (• • •)"],[0x40,"View"],[0x4000,"Menu"],[0x10000,"Steam"],
+  [0x10,"QAM (• • •)"],[0x40,"Menu (≡, right)"],[0x4000,"View (⧉, left)"],[0x10000,"Steam"],
   [0x20,"R3 (stick click)"],[0x8000,"L3 (stick click)"],
   [0x80,"R4 (back upper-right)"],[0x100,"R5 (back lower-right)"],
   [0x20000,"L4 (back upper-left)"],[0x40000,"L5 (back lower-left)"],
@@ -668,25 +744,685 @@ function lzBtnLabel(mask){ const v=Number(mask)||0; const m=LZ_BTNS.find(b=>Numb
 let lizardBindings = [];   // [{outType, od:[7], trig, hold}]
 let lizardBusy = false;
 let lizardLoaded = false;  // one-shot: the lizard map is fetched lazily, only once the connected puck proves it speaks v16+
-const BACK_LABELS = ["L4 (back upper-left)","R4 (back upper-right)","L5 (back lower-left)","R5 (back lower-right)"];
 const typeEls = []; // one entry per TYPE_DEFS: {sec, tab, activeDot, back[], qam, abSwap, pad, led, ledV, rumble, padStick[]}
 // Trackpad -> joystick mapping (firmware PS_OFF/PS_LEFT/PS_RIGHT). Field id = PAD_STICK_FIELD0 + et*2 + pad
 // (pad 0 = left trackpad, 1 = right). While mapped and touched the pad drives that stick; on release the
 // stick re-centers, and an untouched mapped pad leaves the physical stick in control.
 const PAD_STICK_FIELD0 = 80;
 const PAD_STICK_OPTS = [[0,"Off (touchpad)"],[1,"Left stick"],[2,"Right stick"]];
-const PAD_STICK_LABELS = ["Left trackpad \u2192 stick","Right trackpad \u2192 stick"];
 // trackpad CLICK -> buttons (blob v23, fields 88..95): left pad = D-pad, right pad = face buttons
 const PAD_DPAD_FIELD0 = 88;
-const PAD_DPAD_LABELS = ["Left trackpad click","Right trackpad click"];
 // zone -> button bindings for a mapped pad (blob v24, fields 104..143): field = 104 + et*10 + pad*5 + zone.
-// Each select holds a button code from the same vocabulary as the back paddles (TYPE_DEFS labels).
+// Each zone holds a button code from the same vocabulary as the back paddles (TYPE_DEFS labels).
 const PAD_MAP_FIELD0 = 104;
+// Where the pad click/zone settings sit in a status blob (JS indices), and the zone-binding field base.
+// Protocol 23 is the trackpad-click-buttons build that predates the RF-recovery marker: it put the pads one
+// byte earlier and the zone fields at 96..135. From 24 they follow the marker and move to 104..143.
+function padLayout(p){
+  if(!p) return null;
+  if(p[0]===23 && p.length>241) return {dpad:194, map:202, mapField0:96};
+  if(p[0]>=24 && p.length>242) return {dpad:195, map:203, mapField0:PAD_MAP_FIELD0};
+  return null;
+}
+// zone index = firmware PZ_* order (up, down, left, right, center)
 const PAD_ZONE_NAMES = ["Up","Down","Left","Right","Center"];
-// rows are shown clockwise (up, right, down, left, center); field ids keep the firmware zone order above
-const PAD_ZONE_ORDER = [0,3,1,2,4];
-const PAD_MAP_PREFIX = ["Left pad","Right pad"];
-const PAD_DPAD_OPTS = [[[0,"Off"],[1,"D-pad (up/down/left/right)"]],[[0,"Off"],[1,"Face buttons (Y/A/X/B)"]]];
+const PAD_NAMES = ["Left trackpad","Right trackpad"];
+// firmware defaults (config.cpp PAD_MAP_DEFAULT), shown when the puck can't report its own bindings
+const PAD_MAP_DEFAULTS = [[12,13,14,15,9],[4,1,3,2,10]];
+// ===================== Binding pickers: pad-zone diagrams, chip pickers, keyboard capture =====================
+const IS_MAC = /Mac|iP(hone|ad)/.test(navigator.platform||"");
+// KeyboardEvent.code -> HID keyboard usage (HID Usage Tables, page 0x07). Physical codes, so the binding
+// follows the key's position whatever layout the browser machine uses -- the same thing the HID report means.
+const HID_BY_CODE = {}, HID_NAME = {};
+(function(){
+  const add=(code,u,name)=>{ HID_BY_CODE[code]=u; if(!(u in HID_NAME)) HID_NAME[u]=name; };
+  for(let i=0;i<26;i++){ const c=String.fromCharCode(65+i); add("Key"+c,0x04+i,c); }
+  for(let i=1;i<=9;i++) add("Digit"+i,0x1d+i,String(i));
+  add("Digit0",0x27,"0");
+  [["Enter",0x28,"Enter"],["Escape",0x29,"Esc"],["Backspace",0x2a,"Backspace"],["Tab",0x2b,"Tab"],
+   ["Space",0x2c,"Space"],["Minus",0x2d,"-"],["Equal",0x2e,"="],["BracketLeft",0x2f,"["],["BracketRight",0x30,"]"],
+   ["Backslash",0x31,"\\"],["Semicolon",0x33,";"],["Quote",0x34,"'"],["Backquote",0x35,"`"],["Comma",0x36,","],
+   ["Period",0x37,"."],["Slash",0x38,"/"],["CapsLock",0x39,"Caps Lock"],
+   ["PrintScreen",0x46,"Print Screen"],["ScrollLock",0x47,"Scroll Lock"],["Pause",0x48,"Pause"],
+   ["Insert",0x49,"Insert"],["Home",0x4a,"Home"],["PageUp",0x4b,"Page Up"],["Delete",0x4c,"Delete"],
+   ["End",0x4d,"End"],["PageDown",0x4e,"Page Down"],["ArrowRight",0x4f,"→"],["ArrowLeft",0x50,"←"],
+   ["ArrowDown",0x51,"↓"],["ArrowUp",0x52,"↑"],["NumLock",0x53,"Num Lock"],["NumpadDivide",0x54,"Num /"],
+   ["NumpadMultiply",0x55,"Num *"],["NumpadSubtract",0x56,"Num −"],["NumpadAdd",0x57,"Num +"],
+   ["NumpadEnter",0x58,"Num Enter"],["Numpad0",0x62,"Num 0"],["NumpadDecimal",0x63,"Num ."],
+   ["IntlBackslash",0x64,"\\ (ISO)"],["ContextMenu",0x65,"Menu"]].forEach(k=>add(...k));
+  for(let i=1;i<=9;i++) add("Numpad"+i,0x58+i,"Num "+i);
+  for(let i=1;i<=12;i++) add("F"+i,0x39+i,"F"+i);
+  for(let i=13;i<=24;i++) add("F"+i,0x5b+i,"F"+i);
+})();
+// Modifier byte bits (lizard od[0]); both sides of the keyboard fold onto the left-hand bit the firmware sends.
+const MOD_BY_CODE = {ControlLeft:1,ControlRight:1,ShiftLeft:2,ShiftRight:2,AltLeft:4,AltRight:4,
+  MetaLeft:8,MetaRight:8,OSLeft:8,OSRight:8};
+const MOD_NAMES = [[1,"Ctrl"],[2,"Shift"],[4,IS_MAC?"Option":"Alt"],[8,IS_MAC?"Cmd":"Win"]];
+// Keys a browser tab can't reliably capture (the OS eats them) or that are awkward to press while recording.
+const KBD_QUICK = [0x29,0x2b,0x28,0x2c,0x2a,0x4c,0x52,0x51,0x50,0x4f,0x4b,0x4e,0x4a,0x4d,0x46,0x44];
+
+function kbdLabel(od){
+  const parts=[];
+  for(const [bit,n] of MOD_NAMES) if(od[0]&bit) parts.push(n);
+  for(let k=1;k<7;k++) if(od[k]) parts.push(HID_NAME[od[k]]||("0x"+od[k].toString(16)));
+  return parts.join(" + ");
+}
+// Short chord for the pad diagram: modifier symbols, so "Ctrl + Shift + Esc" fits a zone as "Ctrl+⇧+Esc".
+const MOD_SHORT = IS_MAC ? [[1,"⌃"],[2,"⇧"],[4,"⌥"],[8,"⌘"]] : [[1,"Ctrl"],[2,"⇧"],[4,"Alt"],[8,"Win"]];
+const KEY_SHORT = {0x4b:"PgUp",0x4e:"PgDn",0x2a:"Bksp",0x4c:"Del",0x49:"Ins",0x46:"PrtSc",0x2c:"Space",
+  0x28:"Enter",0x39:"Caps",0x47:"ScrLk"};
+function kbdShort(od){
+  const parts=[];
+  for(const [bit,n] of MOD_SHORT) if(od[0]&bit) parts.push(n);
+  for(let k=1;k<7;k++) if(od[k]) parts.push(KEY_SHORT[od[k]]||HID_NAME[od[k]]||("0x"+od[k].toString(16)));
+  return parts.join(IS_MAC?"":"+");
+}
+function lzOutLabel(b, short){
+  if(!b) return "";
+  if(b.outType===LZO.KBD) return (short?kbdShort(b.od):kbdLabel(b.od))||"(no key)";
+  if(b.outType===LZO.MBTN){
+    if(short) return {1:"LMB",2:"RMB",4:"MMB"}[b.od[0]]||"Mouse";
+    const m=LZ_MBTNS.find(x=>x[0]===b.od[0]); return m?m[1]:"Mouse"; }
+  if(b.outType===LZO.CONSUMER){
+    if(short) return {1:"Vol+",2:"Vol−"}[b.od[0]]||"Media";
+    const m=LZ_CONSUMER.find(x=>x[0]===b.od[0]); return m?m[1]:"Media"; }
+  return LZ_OUT_LABELS[b.outType]||"";
+}
+
+// ---- popover ----
+let pickerEl=null, pickerCleanup=[];
+function closePicker(){
+  const fns=pickerCleanup; pickerCleanup=[];
+  fns.forEach(f=>f());
+  if(pickerEl){ pickerEl.remove(); pickerEl=null; }
+}
+// build(body) fills the popover; it closes on Escape (unless a key recording owns the keyboard), on a click
+// outside, and on closePicker().
+function openPicker(anchor, title, build){
+  closePicker();
+  const el=document.createElement("div"); el.className="picker"; el.setAttribute("role","dialog"); el.setAttribute("aria-label",title);
+  const head=document.createElement("div"); head.className="picker-head";
+  const h=document.createElement("b"); h.textContent=title; head.appendChild(h);
+  const x=document.createElement("button"); x.className="picker-x"; x.textContent="✕"; x.title="Close"; x.setAttribute("aria-label","Close");
+  x.onclick=()=>{ closePicker(); anchor.focus(); };
+  head.appendChild(x); el.appendChild(head);
+  const body=document.createElement("div"); el.appendChild(body);
+  document.body.appendChild(el); pickerEl=el;
+  build(body);
+  const r=anchor.getBoundingClientRect(), w=el.offsetWidth, hgt=el.offsetHeight;
+  let left=r.left+scrollX, top=r.bottom+scrollY+6;
+  left=Math.max(scrollX+8, Math.min(left, scrollX+innerWidth-w-8));
+  if(r.bottom+6+hgt>innerHeight && r.top-6-hgt>0) top=r.top+scrollY-6-hgt;
+  el.style.left=left+"px"; el.style.top=top+"px";
+  const onDown=e=>{ if(!el.contains(e.target) && !anchor.contains(e.target)) closePicker(); };
+  const onKey=e=>{ if(e.key==="Escape" && !el.classList.contains("recording")){ closePicker(); anchor.focus(); } };
+  setTimeout(()=>document.addEventListener("mousedown",onDown),0);
+  document.addEventListener("keydown",onKey);
+  pickerCleanup.push(()=>{ document.removeEventListener("mousedown",onDown); document.removeEventListener("keydown",onKey); });
+  const first=el.querySelector(".chip.on")||el.querySelector(".chip,button:not(.picker-x)");
+  if(first) first.focus();
+}
+function mkChip(label, on, onclick, title){
+  const c=document.createElement("button"); c.type="button"; c.className="chip"+(on?" on":"");
+  c.textContent=label; if(title) c.title=title; c.onclick=onclick; return c;
+}
+// groups: [[title, [[value,label],...]], ...]; empty groups are skipped
+// Drop the leading words a chip label shares with its group heading ("D-pad Up" under "D-pad" -> "Up").
+function chipShort(title, label){
+  const tw=title.split(" "), lw=String(label).split(" ");
+  let n=0; while(n<tw.length && n<lw.length-1 && tw[n].toLowerCase()===lw[n].toLowerCase()) n++;
+  let rest=lw.slice(n).join(" ");
+  if(!n && /stick/i.test(title)) rest=rest.replace(/^[LR]-stick → /,"").replace(/ \(stick click\)$/,"");
+  return rest!==label? rest.charAt(0).toUpperCase()+rest.slice(1) : label;
+}
+function chipGroups(body, groups, current, onPick){
+  for(const [title,items] of groups){
+    if(!items.length) continue;
+    const g=document.createElement("div"); g.className="chip-grp";
+    if(title){ const t=document.createElement("div"); t.className="colhead"; t.textContent=title; g.appendChild(t); }
+    const row=document.createElement("div"); row.className="chips";
+    for(const [v,label] of items){
+      const c=mkChip(title?chipShort(title,label):label, Number(v)===Number(current), ()=>onPick(v));
+      c.title=label; row.appendChild(c);
+    }
+    g.appendChild(row); body.appendChild(g);
+  }
+}
+
+// ---- trackpad diagram ----
+// Four wedges around a center disc, in firmware zone order. The firmware picks the zone by the dominant axis
+// with a central dead square (gamepad_util.cpp PAD_DPAD_DEADZONE, 3/8 of full scale), which the 45-degree
+// wedges and the center disc here approximate.
+const PZ_GEOM = [[0,225,315],[3,315,405],[1,45,135],[2,135,225]];
+function pzPolar(r,deg){ const a=deg*Math.PI/180; return [(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]; }
+function pzSector(a0,a1){
+  const R=94, r=35, o0=pzPolar(R,a0), o1=pzPolar(R,a1), i1=pzPolar(r,a1), i0=pzPolar(r,a0);
+  return `M${o0} A${R} ${R} 0 0 1 ${o1} L${i1} A${r} ${r} 0 0 0 ${i0} Z`;
+}
+// Diagram text: a D-pad direction is just its arrow (the wedge's position already says which zone it is), a
+// smaller font for longer labels, truncation past that (the full label stays in the tooltip and aria-label).
+function pzFit(textEl, t){
+  t=t.replace(/^D-pad (Up|Down|Left|Right)$/,(_,d)=>({Up:"↑",Down:"↓",Left:"←",Right:"→"}[d]));
+  textEl.style.fontSize = t.length===1 ? "20px" : t.length<=7 ? "" : "10.5px";
+  textEl.textContent = t.length>10 ? t.slice(0,9)+"…" : t;
+}
+// zoneInfo(z) -> {text, empty}; onZone(z, element)
+function mkPadDiagram(pad, zoneInfo, onZone){
+  const NS="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","-100 -100 200 200"); svg.setAttribute("class","padsvg");
+  svg.setAttribute("role","group"); svg.setAttribute("aria-label",PAD_NAMES[pad]+" press zones");
+  const zones=[];
+  const mk=(z, shape, cx, cy)=>{
+    const g=document.createElementNS(NS,"g"); g.setAttribute("class","pz"); g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+    g.appendChild(shape);
+    const tip=document.createElementNS(NS,"title"); g.appendChild(tip);
+    const val=document.createElementNS(NS,"text"); val.setAttribute("class","pz-val"); val.setAttribute("x",cx); val.setAttribute("y",cy); g.appendChild(val);
+    const act=()=>onZone(z,g);
+    g.addEventListener("click",act);
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); act(); } });
+    svg.appendChild(g); zones[z]={g,tip,val};
+  };
+  for(const [z,a0,a1] of PZ_GEOM){
+    const path=document.createElementNS(NS,"path"); path.setAttribute("d",pzSector(a0,a1));
+    const [cx,cy]=pzPolar(65,(a0+a1)/2);
+    mk(z, path, +cx, +cy);
+  }
+  const disc=document.createElementNS(NS,"circle"); disc.setAttribute("r","35");
+  mk(4, disc, 0, 0);
+  function update(){
+    zones.forEach((zz,z)=>{
+      const info=zoneInfo(z);
+      if(info.empty){ zz.val.textContent="—"; zz.val.style.fontSize=""; } else pzFit(zz.val, info.text);
+      zz.g.classList.toggle("empty", !!info.empty);
+      const full=PAD_NAMES[pad]+" "+PAD_ZONE_NAMES[z].toLowerCase()+": "+(info.empty?"nothing":(info.full||info.text));
+      zz.tip.textContent=full; zz.g.setAttribute("aria-label",full);
+    });
+  }
+  update();
+  return {el:svg, update, zoneEl:z=>zones[z].g};
+}
+
+// ---- keyboard chord editor (used by the lizard zone picker and the lizard binding rows) ----
+// cand = {mod, keys[]}; onBind(od) gets the 7-byte lizard KBD payload.
+function kbdEditor(body, cand, onBind, bindLabel){
+  const box=document.createElement("div"); box.className="kbrec"; box.tabIndex=-1;
+  const caps=document.createElement("div"); caps.className="kbcaps";
+  const hint=document.createElement("div"); hint.className="note"; hint.style.margin="6px 0 0";
+  box.append(caps,hint); body.appendChild(box);
+  const ctl=document.createElement("div"); ctl.className="chips"; ctl.style.margin="10px 0";
+  const recBtn=mkChip("● Record", false, ()=>recording?stop():start());
+  ctl.appendChild(recBtn);
+  const modChips=MOD_NAMES.map(([bit,n])=>{
+    const c=mkChip(n, false, ()=>{ cand.mod^=bit; render(); }); ctl.appendChild(c); return [bit,c]; });
+  ctl.appendChild(mkChip("Clear", false, ()=>{ cand.mod=0; cand.keys=[]; render(); }));
+  body.appendChild(ctl);
+  const qh=document.createElement("div"); qh.className="colhead"; qh.textContent="Or pick a key"; body.appendChild(qh);
+  const quick=document.createElement("div"); quick.className="chips";
+  for(const u of KBD_QUICK) quick.appendChild(mkChip(HID_NAME[u], false, ()=>{ cand.keys=[u]; render(); }));
+  body.appendChild(quick);
+  const foot=document.createElement("div"); foot.className="picker-foot";
+  const bind=document.createElement("button"); bind.className="primary"; bind.textContent=bindLabel||"Bind";
+  bind.onclick=()=>{ stop(); const od=[cand.mod,0,0,0,0,0,0]; cand.keys.slice(0,6).forEach((u,i)=>od[1+i]=u); onBind(od); };
+  foot.appendChild(bind); body.appendChild(foot);
+
+  let recording=false, held=new Set(), fresh=null, got=false;
+  function render(){
+    caps.innerHTML="";
+    const label=kbdLabel([cand.mod,...cand.keys.concat([0,0,0,0,0,0]).slice(0,6)]);
+    if(label) label.split(" + ").forEach((k,i)=>{ if(i) caps.append(" + "); const kb=document.createElement("kbd"); kb.textContent=k; caps.appendChild(kb); });
+    else caps.textContent=recording?"…":"No key yet";
+    hint.textContent=recording?"Press the key or combination now — it's captured when you let go":"Record, then press the key or combination on your keyboard";
+    recBtn.textContent=recording?"■ Stop":"● Record"; recBtn.classList.toggle("on",recording);
+    box.classList.toggle("rec",recording);
+    modChips.forEach(([bit,c])=>c.classList.toggle("on",!!(cand.mod&bit)));
+    bind.disabled=recording || !(cand.mod||cand.keys.length);
+  }
+  function onDown(e){
+    e.preventDefault(); e.stopPropagation();
+    if(e.repeat) return;
+    if(!got){ fresh={mod:0,keys:[]}; got=true; }
+    const m=MOD_BY_CODE[e.code];
+    fresh.mod|=(e.ctrlKey?1:0)|(e.shiftKey?2:0)|(e.altKey?4:0)|(e.metaKey?8:0);
+    if(m) fresh.mod|=m;
+    else { const u=HID_BY_CODE[e.code]; if(u && !fresh.keys.includes(u) && fresh.keys.length<6) fresh.keys.push(u); }
+    held.add(e.code);
+    cand.mod=fresh.mod; cand.keys=fresh.keys.slice(); render();
+  }
+  function onUp(e){
+    e.preventDefault(); e.stopPropagation();
+    // Windows delivers Print Screen as a keyup only
+    if(!held.has(e.code) && HID_BY_CODE[e.code] && !got){ onDown(e); }
+    held.delete(e.code);
+    // macOS sends no keyup for keys released while Cmd is down; Cmd's own keyup ends the chord
+    if(MOD_BY_CODE[e.code]===8) for(const c of [...held]) if(!MOD_BY_CODE[c]) held.delete(c);
+    if(got && held.size===0) stop();
+  }
+  function start(){
+    recording=true; held=new Set(); got=false;
+    if(pickerEl) pickerEl.classList.add("recording");
+    window.addEventListener("keydown",onDown,true); window.addEventListener("keyup",onUp,true);
+    window.addEventListener("blur",stop);
+    box.focus(); render();
+  }
+  function stop(){
+    if(!recording) return;
+    recording=false;
+    window.removeEventListener("keydown",onDown,true); window.removeEventListener("keyup",onUp,true);
+    window.removeEventListener("blur",stop);
+    if(pickerEl) pickerEl.classList.remove("recording");
+    render(); bind.focus();
+  }
+  pickerCleanup.push(stop);
+  render();
+  return {start};
+}
+
+// ===================== Controller binder: front + back render, one popover per control =====================
+// Outlines traced from Valve's Steam Controller line drawing, in that image's pixel coordinates. The back is
+// drawn as you see it turned over, so the right-hand shoulders and paddles are on the left, as on the real thing.
+const CTRL_VIEWBOX = {front:"16 122 476 278", back:"449 122 476 278"};
+const CTRL_BODY = {front:"M135.3,189.0 L131.3,196.0 L127.0,207.0 L115.1,247.0 L106.4,285.0 L103.2,305.0 L102.1,317.0 L102.1,345.0 L104.4,359.0 L107.0,367.0 L110.2,373.0 L114.4,378.9 L119.0,383.1 L128.0,387.6 L138.0,389.9 L145.0,389.5 L153.0,386.4 L155.7,383.9 L158.2,380.0 L165.4,359.0 L170.5,350.0 L177.0,343.9 L181.0,342.1 L185.0,341.2 L322.0,341.3 L327.0,342.7 L330.0,344.4 L336.3,351.0 L341.4,361.0 L347.3,379.0 L351.3,384.9 L355.0,387.5 L361.0,389.5 L365.0,390.0 L377.0,388.0 L385.9,383.8 L394.4,375.0 L400.6,362.0 L402.8,353.0 L403.9,343.0 L403.9,319.0 L401.8,299.0 L399.6,286.0 L394.8,263.0 L389.6,243.0 L376.0,199.0 L370.5,189.0 L361.9,179.0 L358.0,175.6 L346.8,170.4 L335.0,169.2 L321.0,171.5 L308.0,170.7 L230.0,171.0 L221.0,170.4 L215.0,171.0 L186.0,171.0 L173.0,169.8 L161.1,170.1 L151.0,173.9 L147.1,176.2Z",
+  back:"M574.3,182.0 L563.8,199.0 L556.0,217.0 L539.6,279.0 L533.2,312.0 L532.1,323.0 L531.7,336.0 L532.1,349.0 L533.4,357.0 L536.0,366.0 L540.3,375.0 L543.9,379.9 L549.1,384.8 L556.0,388.6 L567.0,391.8 L576.0,391.7 L582.0,389.7 L585.9,386.9 L589.1,383.0 L600.3,360.0 L606.1,352.1 L610.0,349.0 L614.0,347.0 L628.0,345.0 L639.0,346.0 L733.0,346.0 L746.0,345.0 L755.0,346.1 L762.0,348.6 L768.7,355.0 L774.6,364.0 L783.5,383.0 L787.2,387.4 L792.0,390.5 L796.0,391.7 L802.0,392.0 L813.0,390.0 L822.0,385.9 L829.5,379.0 L834.1,372.0 L837.3,364.0 L839.6,355.0 L840.9,344.0 L841.3,335.0 L839.3,312.0 L835.7,291.0 L824.6,246.0 L818.3,223.0 L814.0,210.0 L807.7,197.0 L800.4,185.0 L792.6,176.7 L781.0,172.4 L773.0,171.0 L761.0,171.3 L752.0,174.6 L747.0,175.0 L716.0,175.0 L708.0,174.1 L687.0,173.7 L664.0,174.1 L656.0,175.0 L624.0,175.0 L621.0,174.6 L612.0,171.3 L600.0,171.0 L591.0,172.4 L581.1,175.7 L578.6,177.4Z"};
+// D-pad arm pointing up; the other three are this shape turned about the pad's centre
+const DPAD_ARM = "M151.8,190.5 Q151.8,188 154.3,188 H163.7 Q166.2,188 166.2,190.5 V202.8 L159,210 L151.8,202.8 Z";
+// Non-bindable features, drawn for orientation: [view, shape] (shape as for parts)
+const CTRL_DECOR = [
+  ["front",["p","M135.5,388 C133,360 133,320 140,290 C146,262 160,244 190,239 M228,238.5 L279,238.5 M317,239 C347,244 361,262 367,290 C374,320 374,360 371.5,388"]],
+  ["front",["p","M143,186 C150,176 165,171 182,170.5 M364,186 C357,176 342,171 325,170.5"]],
+  ["front",["c",253,187.5,2.3]],
+  ["back",["p","M621.8,198.6 L623.1,199.0 L628.0,197.4 L632.0,197.0 L741.0,197.0 L750.6,199.0 L751.1,197.9 L749.8,183.1 L747.9,181.2 L698.0,181.0 L690.0,182.0 L681.0,181.9 L675.0,181.0 L626.0,181.1 L624.2,181.6 L623.2,183.1Z"]], ["back",["r",680,178,13,4,2]],
+  ["back",["r",669,202.6,37,11,5.5]], ["back",["c",673.3,207.8,2.6]], ["back",["c",686.6,207.8,2.6]], ["back",["c",699.8,207.8,2.6]],
+  ["back",["c",646.8,207.8,3.4]], ["back",["c",727.6,207.8,3.4]],
+  ["back",["c",569,248,3.4]], ["back",["c",804.5,248,3.4]], ["back",["c",555,368,3.4]], ["back",["c",818.5,368,3.4]],
+];
+// s: shape -- ["r", x,y,w,h,rx] | ["c", cx,cy,r] | ["p", d, rotateDeg?, cx?, cy?]
+// x: extra outline drawn over the shape. inner: label drawn inside the shape. Otherwise c = leader polyline [x,y, x,y, ...] from the part to its label at l.
+const CTRL_PARTS = [
+  {id:"dup", view:"front", name:"D-pad up", s:["p",DPAD_ARM], c:[151.8,193,92,193], l:[88,193,"end"]},
+  {id:"dlf", view:"front", name:"D-pad left", s:["p",DPAD_ARM,-90,159,210], c:[137,210,92,210], l:[88,210,"end"]},
+  {id:"ddn", view:"front", name:"D-pad down", s:["p",DPAD_ARM,180,159,210], c:[151.8,227,92,227], l:[88,227,"end"]},
+  {id:"drt", view:"front", name:"D-pad right", s:["p",DPAD_ARM,90,159,210], c:[178,217.2,178,244,92,244], l:[88,244,"end"]},
+  {id:"select", view:"front", name:"View button", s:["r",189,185,20,8,4], c:[199,185,199,137], l:[199,131,"middle"]},
+  {id:"start", view:"front", name:"Menu button", s:["r",297.5,185,20,8,4], c:[307.5,185,307.5,137], l:[307.5,131,"middle"]},
+  {id:"steam", view:"front", name:"Steam button", s:["c",253,209.5,10.5], c:[253,199,253,150], l:[253,146,"middle"]},
+  {id:"lstick", view:"front", name:"Left stick", s:["c",208.5,231,19.5], x:[["c",208.5,231,11.5]], l:[208.5,231,"middle"], inner:true},
+  {id:"rstick", view:"front", name:"Right stick", s:["c",297.5,231,19.5], x:[["c",297.5,231,11.5]], l:[297.5,231,"middle"], inner:true},
+  {id:"y", view:"front", name:"Y", s:["c",347,193.5,9], c:[356,193.5,368,180,412,180], l:[416,180,"start"]},
+  {id:"x", view:"front", name:"X", s:["c",329,209.5,9], c:[329,200.5,329,150], l:[329,146,"middle"]},
+  {id:"b", view:"front", name:"B", s:["c",365,209.5,9], c:[374,209.5,412,209.5], l:[416,209.5,"start"]},
+  {id:"a", view:"front", name:"A", s:["c",347,225.5,9], c:[355,229,368,239,412,239], l:[416,239,"start"]},
+  {id:"lpad", view:"front", name:"Left trackpad", s:["p","M173.0,256.4 L169.2,260.0 L167.2,264.0 L160.2,303.0 L160.2,308.0 L161.7,311.0 L165.0,314.6 L169.0,316.8 L209.0,323.8 L213.0,323.8 L216.0,322.6 L220.6,318.0 L222.8,312.0 L228.9,276.0 L228.9,271.0 L227.8,268.0 L223.9,263.8 L217.0,261.2 L182.0,255.0 L177.0,254.8Z"], l:[195,289.5,"middle"], inner:true},
+  {id:"rpad", view:"front", name:"Right trackpad", s:["p","M333.9,256.4 L331.0,255.2 L325.0,255.1 L300.0,259.2 L285.0,262.4 L281.2,264.4 L279.0,267.0 L277.4,270.0 L277.1,274.0 L283.2,310.0 L285.6,318.0 L289.0,321.6 L293.0,323.6 L297.0,323.9 L328.0,318.2 L333.0,317.8 L339.0,316.1 L344.8,311.0 L345.9,308.0 L345.9,303.0 L339.8,267.0 L338.4,262.0Z"], l:[312,289.5,"middle"], inner:true},
+  {id:"qam", view:"front", name:"Quick Access Menu (• • •)", s:["r",240,284,26,10.5,5.25], c:[253,294.5,253,312], l:[253,320,"middle"]},
+  {id:"gyro", view:"front", name:"Gyro (motion)", s:["r",225,352,56,20,10], l:[253,362,"middle"], inner:true, virt:true},
+  {id:"rt", view:"back", name:"Right trigger (R2)", s:["p","M616.5,189.1 L614.9,187.6 L611.0,186.2 L594.0,186.1 L584.0,188.4 L576.1,192.0 L572.2,196.0 L570.4,200.0 L570.3,202.0 L571.6,206.0 L570.8,210.0 L572.1,211.8 L575.0,213.6 L587.0,215.9 L596.0,214.6 L603.0,212.2 L612.0,206.6 L615.2,203.0 L615.9,201.0 L615.3,197.0 L617.1,192.0Z"], c:[578,195,578,137], l:[578,131,"middle"]},
+  {id:"rb", view:"back", name:"Right bumper (R1)", s:["p","M581.3,183.9 L583.1,185.1 L596.0,183.0 L610.0,183.0 L615.9,183.7 L617.8,181.9 L617.9,179.0 L616.8,176.2 L612.0,173.7 L608.0,173.0 L599.0,173.2 L590.0,175.1 L586.0,176.8 L582.7,180.0Z"], c:[610,177,610,150], l:[610,146,"middle"]},
+  {id:"lb", view:"back", name:"Left bumper (L1)", s:["p","M755.1,179.0 L755.2,181.9 L757.1,183.6 L777.0,183.0 L788.9,184.6 L790.4,183.8 L790.9,182.0 L789.8,179.2 L786.0,176.5 L772.0,173.1 L763.0,173.1 L760.0,173.7 L756.2,176.1Z"], c:[764,177,764,150], l:[764,146,"middle"]},
+  {id:"lt", view:"back", name:"Left trigger (L2)", s:["p","M756.0,190.0 L756.1,193.0 L757.7,197.0 L757.0,201.0 L757.5,203.0 L761.0,206.6 L770.0,212.2 L777.0,214.6 L786.0,215.9 L798.0,213.6 L800.9,211.8 L802.2,210.0 L801.4,206.0 L802.8,201.0 L801.2,197.0 L797.0,192.2 L790.0,188.6 L778.0,186.1 L763.0,186.0 L759.0,186.9Z"], c:[796,195,796,137], l:[796,131,"middle"]},
+  {id:"r4", view:"back", name:"R4 (upper-right paddle)", s:["p","M608.0,278.2 L604.0,278.6 L601.1,281.0 L598.3,285.0 L596.2,290.0 L596.1,296.0 L597.2,301.0 L599.4,305.0 L602.0,307.0 L605.0,305.8 L611.9,300.0 L614.2,297.0 L615.8,292.0 L615.8,289.0 L614.2,284.0 L611.0,280.1Z"], c:[597,292,520,292], l:[516,292,"end"]},
+  {id:"r5", view:"back", name:"R5 (lower-right paddle)", s:["p","M593.0,321.5 L591.0,322.2 L587.4,326.0 L584.2,336.0 L584.4,339.0 L586.3,345.0 L588.2,347.6 L591.0,349.1 L593.9,348.4 L596.3,346.0 L598.6,342.0 L599.9,336.0 L599.8,332.0 L598.1,326.0 L595.9,323.1Z"], c:[585,335.5,520,335.5], l:[516,335.5,"end"]},
+  {id:"l4", view:"back", name:"L4 (upper-left paddle)", s:["p","M766.0,278.0 L762.1,281.0 L759.3,285.0 L758.2,288.0 L758.2,293.0 L759.8,297.0 L763.0,301.0 L769.0,306.0 L772.0,306.9 L774.6,304.9 L776.6,301.0 L777.8,296.0 L777.6,292.0 L776.2,287.0 L772.6,281.1 L769.0,278.3Z"], c:[778,292,855,292], l:[859,292,"start"]},
+  {id:"l5", view:"back", name:"L5 (lower-left paddle)", s:["p","M780.0,321.8 L777.2,323.4 L775.3,326.0 L773.1,335.0 L774.4,341.0 L775.8,344.0 L779.0,347.9 L782.0,349.3 L784.9,347.8 L786.9,345.0 L788.8,339.0 L788.9,335.0 L787.6,329.0 L786.0,326.0 L782.9,322.7Z"], c:[789,335.5,855,335.5], l:[859,335.5,"start"]},
+];
+const CTRL_PART = Object.fromEntries(CTRL_PARTS.map(p=>[p.id,p]));
+
+function ctrlShape(NS, s){
+  const [k,...a]=s, el=document.createElementNS(NS,{c:"circle",r:"rect",p:"path",l:"polyline"}[k]);
+  const set=(o)=>{ for(const n in o) el.setAttribute(n,o[n]); };
+  if(k==="c") set({cx:a[0],cy:a[1],r:a[2]});
+  else if(k==="r") set({x:a[0],y:a[1],width:a[2],height:a[3],rx:a[4]});
+  else if(k==="l") set({points:a.join(" "),fill:"none"});
+  else{ set({d:a[0]}); if(a[1]) el.setAttribute("transform",`rotate(${a[1]} ${a[2]} ${a[3]})`); }
+  return el;
+}
+// info(id) -> {text, state: "bound" | "empty" | "fixed", title, why}; onPart(id, element). A fixed part with
+// a "why" still opens a popover, which explains why it can't be rebound.
+function mkControllerRender(info, onPart){
+  const NS="http://www.w3.org/2000/svg";
+  const wrap=document.createElement("div"); wrap.className="ctrl-views";
+  const els={};
+  for(const view of ["front","back"]){
+    const fig=document.createElement("figure"); fig.className="ctrl-fig";
+    const svg=document.createElementNS(NS,"svg"); svg.setAttribute("viewBox",CTRL_VIEWBOX[view]); svg.setAttribute("class","ctrl");
+    svg.setAttribute("role","group"); svg.setAttribute("aria-label","Controller "+view);
+    const body=document.createElementNS(NS,"path"); body.setAttribute("d",CTRL_BODY[view]); body.setAttribute("class","ctrl-body");
+    svg.appendChild(body);
+    for(const [v,s] of CTRL_DECOR) if(v===view){ const d=ctrlShape(NS,s); d.setAttribute("class","ctrl-decor"); svg.appendChild(d); }
+    for(const p of CTRL_PARTS.filter(p=>p.view===view)){
+      const g=document.createElementNS(NS,"g"); g.setAttribute("class","cp"+(p.virt?" virt":"")); g.setAttribute("tabindex","0"); g.setAttribute("role","button");
+      if(p.c){ const ln=ctrlShape(NS,["l",...p.c]); ln.setAttribute("class","cp-lead"); g.appendChild(ln); }
+      g.appendChild(ctrlShape(NS,p.s));
+      for(const xs of p.x||[]){ const d=ctrlShape(NS,xs); d.setAttribute("class","ctrl-decor"); g.appendChild(d); }
+      const tip=document.createElementNS(NS,"title"); g.appendChild(tip);
+      const lab=document.createElementNS(NS,"text"); lab.setAttribute("class","cp-lab"+(p.inner?" inner":""));
+      lab.setAttribute("x",p.l[0]); lab.setAttribute("y",p.l[1]); lab.setAttribute("text-anchor",p.l[2]);
+      g.appendChild(lab);
+      const act=()=>{
+        if(!g.classList.contains("fixed")) return onPart(p.id,g);
+        const why=info(p.id).why;
+        if(why) openPicker(g, p.name, body=>body.appendChild(Object.assign(document.createElement("p"),{className:"note",textContent:why})));
+      };
+      g.addEventListener("click",act);
+      g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); act(); } });
+      svg.appendChild(g); els[p.id]={g,tip,lab};
+    }
+    fig.appendChild(svg);
+    const cap=document.createElement("figcaption"); cap.textContent=view==="front"?"Front":"Back (turned over)"; fig.appendChild(cap);
+    wrap.appendChild(fig);
+  }
+  function update(){
+    for(const p of CTRL_PARTS){
+      const e=els[p.id], i=info(p.id);
+      e.g.classList.toggle("bound", i.state==="bound");
+      e.g.classList.toggle("fixed", i.state==="fixed");
+      e.g.setAttribute("aria-disabled", i.state==="fixed"?"true":"false");
+      e.g.classList.toggle("why", i.state==="fixed" && !!i.why);
+      e.g.setAttribute("tabindex", i.state==="fixed" && !i.why?"-1":"0");
+      const t=i.text||(p.c&&i.state!=="fixed"?"—":"");
+      e.g.classList.toggle("nolabel", !t);
+      // labels inside a stick or the gyro pill have the least room
+      const max=p.inner?(p.id==="lpad"||p.id==="rpad"?12:7):11;
+      e.lab.textContent=t.length>max?t.slice(0,max-1)+"…":t;
+      const full=p.name+": "+(i.title||t||"nothing bound");
+      e.tip.textContent=full; e.g.setAttribute("aria-label",full);
+    }
+  }
+  update();
+  return {el:wrap, update};
+}
+
+// Popover navigation: render a page into the picker body, with a back link to the previous page.
+function pickerPage(body, render, back){
+  body.innerHTML="";
+  if(back){
+    const b=document.createElement("button"); b.type="button"; b.className="picker-back"; b.textContent="← Back";
+    b.onclick=()=>pickerPage(body, back.render, back.back);
+    body.appendChild(b);
+  }
+  render(body, {render, back});
+}
+// A full-width row inside a popover: label on the left, current value on the right, opens something.
+function pickRow(label, value, onclick, empty){
+  const r=document.createElement("button"); r.type="button"; r.className="pickrow";
+  const a=document.createElement("span"); a.textContent=label;
+  const v=document.createElement("span"); v.className="pickrow-val"+(empty?" empty":""); v.textContent=value;
+  r.append(a,v); r.onclick=onclick; return r;
+}
+function pickToggle(label, on, onchange){
+  const row=document.createElement("div"); row.className="pickrow static";
+  const a=document.createElement("span"); a.textContent=label;
+  const t=document.createElement("button"); t.type="button"; t.textContent=on?"on":"off"; t.classList.toggle("active",on);
+  t.onclick=()=>onchange(!on);
+  row.append(a,t); return row;
+}
+function pickHead(text){ const h=document.createElement("div"); h.className="colhead"; h.style.margin="10px 0 6px"; h.textContent=text; return h; }
+
+// ===================== Lizard binder =====================
+const LZ_PART_BIT = {dup:0x2000, ddn:0x400, dlf:0x1000, drt:0x800, a:0x1, b:0x2, x:0x4, y:0x8,
+  select:0x4000, start:0x40, steam:0x10000, qam:0x10, lb:0x80000, rb:0x200, lt:0x8000000, rt:0x800000,
+  l4:0x20000, l5:0x40000, r4:0x80, r5:0x100};
+const LZ_STICK = {lstick:{click:0x8000, dirs:[35,34,33,32], src:1}, rstick:{click:0x20, dirs:[39,38,37,36], src:4}};
+const LZ_PAD = {lpad:{pad:0, click:0x4000000, touch:0x2000000, src:3}, rpad:{pad:1, click:0x400000, touch:0x200000, src:0}};
+const LZ_DIR_NAMES = ["Up","Down","Left","Right"];
+const lzHasBit = (mask,bit) => Math.floor((Number(mask)||0)/bit)%2===1;
+const lzDigital = b => [LZO.KBD,LZO.MBTN,LZO.CONSUMER].includes(b.outType);
+// Bindings an input owns: digital, triggered by exactly that input.
+function lzBindingsFor(bit){ return lizardBindings.filter(b=>lzDigital(b) && Number(b.trig)===bit); }
+function lzAxisIndex(src){ return lizardBindings.findIndex(b=>b.outType===LZO.AXIS && b.od[0]===src); }
+function lzInputSummary(bit){
+  const own=lzBindingsFor(bit);
+  if(!own.length) return {text:"", state:"empty"};
+  const main=own.find(b=>!Number(b.hold))||own[0];
+  const lead=(Number(main.hold)?lzBtnLabel(main.hold).split(" ")[0]+"+":"")+lzOutLabel(main,true);
+  const more=own.length>1?" +"+(own.length-1):"";
+  return {text:lead+more, state:"bound", title:own.map(lzBindingText).join("; ")};
+}
+function lzBindingText(b){ return (Number(b.hold)?"with "+lzBtnLabel(b.hold)+" held: ":"")+lzOutLabel(b); }
+
+function lzPartInfo(id){
+  if(LZ_PART_BIT[id]) return lzInputSummary(LZ_PART_BIT[id]);
+  if(LZ_STICK[id]){
+    const s=LZ_STICK[id], parts=[];
+    if(lzAxisIndex(s.src)>=0) parts.push("Mouse");
+    const nd=s.dirs.filter(d=>lzBindingsFor(lzPow2(d)).length).length;
+    if(nd) parts.push(nd===4?"4 dirs":nd+" dir"+(nd>1?"s":""));
+    if(lzBindingsFor(s.click).length) parts.push("click");
+    return parts.length?{text:parts.join(" · "),state:"bound"}:{text:"",state:"empty"};
+  }
+  if(LZ_PAD[id]){
+    const s=LZ_PAD[id], parts=[];
+    if(lzAxisIndex(s.src)>=0) parts.push("Mouse");
+    if(s.pad===0 && lizardBindings.some(b=>b.outType===LZO.SCROLL)) parts.push("Scroll");
+    const nz=[0,1,2,3,4].filter(z=>lzBindingsFor(lzZoneBit(s.pad,z)).length).length;
+    if(nz) parts.push(nz+" zone"+(nz>1?"s":""));
+    if(lzBindingsFor(s.click).length) parts.push("click");
+    return parts.length?{text:parts.join(" · "),state:"bound"}:{text:"",state:"empty"};
+  }
+  if(id==="gyro"){
+    const i=lzAxisIndex(2);
+    return i<0?{text:"Gyro",state:"empty"}:{text:"Gyro · Mouse",state:"bound"};
+  }
+  return {text:"",state:"fixed"};
+}
+
+let lzRender=null;
+function lzBinderRender(){
+  const host=document.getElementById("lzBinder");
+  if(!host) return;
+  if(!lzRender){ lzRender=mkControllerRender(lzPartInfo, lzPartOpen); host.appendChild(lzRender.el); }
+  lzRender.update();
+}
+// Every binder edit persists straight away; the advanced list below keeps its explicit Save.
+function lzCommit(){ lzV2Render(); lzV2Save(); }
+
+function lzPartOpen(id, el){
+  const p=CTRL_PART[id];
+  openPicker(el, p.name, body=>{
+    if(LZ_PART_BIT[id]) pickerPage(body, (b,me)=>lzInputPage(b, LZ_PART_BIT[id], p.name, me));
+    else if(LZ_STICK[id]) pickerPage(body, (b,me)=>lzStickPage(b, id, me));
+    else if(LZ_PAD[id]) pickerPage(body, (b,me)=>lzPadPage(b, id, me));
+    else if(id==="gyro") pickerPage(body, b=>lzGyroPage(b));
+  });
+}
+// One input: its bindings, each editable, plus "add".
+function lzInputPage(body, bit, name, me){
+  const own=lzBindingsFor(bit);
+  const shared=lizardBindings.filter(b=>lzDigital(b) && lzHasBit(b.trig,bit) && Number(b.trig)!==bit);
+  if(!own.length) body.appendChild(Object.assign(document.createElement("p"),{className:"note",textContent:"Nothing bound to "+name+" yet."}));
+  for(const b of own){
+    const r=pickRow(Number(b.hold)?"with "+lzBtnLabel(b.hold)+" held":"press", lzOutLabel(b),
+      ()=>pickerPage(body, (bb,me2)=>lzOutputPage(bb, b, false, me2), me));
+    body.appendChild(r);
+  }
+  if(shared.length){
+    const n=document.createElement("p"); n.className="note";
+    n.textContent="Also used by "+shared.length+" multi-input binding"+(shared.length>1?"s":"")+" — edit those in the full list.";
+    body.appendChild(n);
+  }
+  const foot=document.createElement("div"); foot.className="picker-foot"; foot.style.justifyContent="flex-start";
+  const add=document.createElement("button"); add.className="primary"; add.textContent=own.length?"+ Add another":"+ Bind";
+  add.disabled=lizardBindings.length>=lzMax();
+  add.onclick=()=>pickerPage(body, (bb,me2)=>lzOutputPage(bb, {outType:LZO.KBD, od:[0,0,0,0,0,0,0], trig:bit, hold:0}, true, me2), me);
+  foot.appendChild(add); body.appendChild(foot);
+}
+// Edit what a binding outputs, and the optional input that must be held with it.
+function lzOutputPage(body, b, isNew, me){
+  const draft={outType:b.outType, od:b.od.slice(), trig:b.trig, hold:Number(b.hold)||0};
+  const save=()=>{
+    if(isNew){
+      if(lizardBindings.length>=lzMax()){ lzStatus("map is full ("+lzMax()+" bindings) — remove one first"); return; }
+      lizardBindings.push(draft);
+    } else Object.assign(b, draft);
+    lzCommit(); if(me.back) pickerPage(body, me.back.render, me.back.back);
+  };
+  const holdRow=document.createElement("div"); holdRow.className="pickrow static";
+  const hl=document.createElement("span"); hl.textContent="Only while holding";
+  holdRow.append(hl, lzInputButton(draft.hold, "nothing", "Also hold", v=>draft.hold=v));
+  body.appendChild(holdRow);
+  const tabs=document.createElement("div"); tabs.className="chips"; tabs.style.margin="10px 0";
+  const pane=document.createElement("div");
+  const show=which=>{
+    [...tabs.children].forEach(t=>t.classList.toggle("on", t.dataset.k===which));
+    pane.innerHTML="";
+    if(which==="kbd"){
+      const cand=draft.outType===LZO.KBD?{mod:draft.od[0],keys:draft.od.slice(1).filter(Boolean)}:{mod:0,keys:[]};
+      kbdEditor(pane, cand, od=>{ draft.outType=LZO.KBD; draft.od=od; save(); }, isNew?"Bind":"Save");
+    }else{
+      const opts=which==="mouse"?LZ_MBTNS:LZ_CONSUMER, type=which==="mouse"?LZO.MBTN:LZO.CONSUMER;
+      chipGroups(pane, [[which==="mouse"?"Mouse button":"Media key", opts]], draft.outType===type?draft.od[0]:-1,
+        v=>{ draft.outType=type; draft.od=[Number(v),0,0,0,0,0,0]; save(); });
+    }
+  };
+  for(const [k,label] of [["kbd","Keyboard"],["mouse","Mouse"],["media","Media"]]){
+    const t=mkChip(label,false,()=>show(k)); t.dataset.k=k; tabs.appendChild(t);
+  }
+  body.append(tabs, pane);
+  show(draft.outType===LZO.MBTN?"mouse":draft.outType===LZO.CONSUMER?"media":"kbd");
+  if(!isNew){
+    const foot=document.createElement("div"); foot.className="picker-foot"; foot.style.justifyContent="flex-start";
+    const del=document.createElement("button"); del.textContent="Remove this binding";
+    del.onclick=()=>{ const i=lizardBindings.indexOf(b); if(i>=0) lizardBindings.splice(i,1); lzCommit();
+      if(me.back) pickerPage(body, me.back.render, me.back.back); };
+    foot.appendChild(del); body.appendChild(foot);
+  }
+}
+// Add or remove the analog binding that makes a source drive the cursor (or the wheel).
+function lzSetAnalog(type, src, on){
+  const i=lizardBindings.findIndex(b=>b.outType===type && (type===LZO.SCROLL || b.od[0]===src));
+  if(on && i<0){
+    if(lizardBindings.length>=lzMax()){ lzStatus("map is full ("+lzMax()+" bindings) — remove one first"); return; }
+    lizardBindings.push({outType:type, od:[type===LZO.SCROLL?0:src,0,0,0,0,0,0], trig:0, hold:0});
+  } else if(!on && i>=0) lizardBindings.splice(i,1);
+  lzCommit();
+}
+function lzStickPage(body, id, me){
+  const s=LZ_STICK[id], name=CTRL_PART[id].name;
+  body.appendChild(pickToggle("Moves the mouse cursor", lzAxisIndex(s.src)>=0, on=>{ lzSetAnalog(LZO.AXIS, s.src, on); pickerPage(body, me.render, me.back); }));
+  body.appendChild(pickHead("Push past halfway"));
+  s.dirs.forEach((d,i)=>{
+    const bit=lzPow2(d), sum=lzInputSummary(bit);
+    body.appendChild(pickRow(LZ_DIR_NAMES[i], sum.text||"—", ()=>pickerPage(body, (b,me2)=>lzInputPage(b, bit, name+" "+LZ_DIR_NAMES[i].toLowerCase(), me2), me), !sum.text));
+  });
+  body.appendChild(pickHead("Click"));
+  const cs=lzInputSummary(s.click);
+  body.appendChild(pickRow("Stick click", cs.text||"—", ()=>pickerPage(body, (b,me2)=>lzInputPage(b, s.click, name+" click", me2), me), !cs.text));
+}
+function lzPadPage(body, id, me){
+  const s=LZ_PAD[id], name=CTRL_PART[id].name;
+  body.appendChild(pickToggle("Moves the mouse cursor", lzAxisIndex(s.src)>=0, on=>{ lzSetAnalog(LZO.AXIS, s.src, on); pickerPage(body, me.render, me.back); }));
+  if(s.pad===0)
+    body.appendChild(pickToggle("Scrolls (slide up and down)", lizardBindings.some(b=>b.outType===LZO.SCROLL), on=>{ lzSetAnalog(LZO.SCROLL, 0, on); pickerPage(body, me.render, me.back); }));
+  body.appendChild(pickHead("Press zones"));
+  if(lzZonesCap()){
+    const dia=mkPadDiagram(s.pad, z=>{
+      const sum=lzInputSummary(lzZoneBit(s.pad,z));
+      return sum.text?{text:sum.text, full:sum.title}:{empty:true};
+    }, z=>pickerPage(body, (b,me2)=>lzInputPage(b, lzZoneBit(s.pad,z), name+" "+PAD_ZONE_NAMES[z].toLowerCase()+" zone", me2), me));
+    dia.el.classList.add("small"); body.appendChild(dia.el);
+    body.appendChild(Object.assign(document.createElement("p"),{className:"note",
+      textContent:"A firm press or a click fires the zone under your finger. While any zone is bound, the pad's click fires its zone instead of the click binding below."}));
+  } else body.appendChild(Object.assign(document.createElement("p"),{className:"note",textContent:"This puck's firmware predates press zones — update it to bind them."}));
+  body.appendChild(pickHead("Whole pad"));
+  for(const [label,bit] of [["Click",s.click],["Touch",s.touch]]){
+    const sum=lzInputSummary(bit);
+    body.appendChild(pickRow(label, sum.text||"—", ()=>pickerPage(body, (b,me2)=>lzInputPage(b, bit, name+" "+label.toLowerCase(), me2), me), !sum.text));
+  }
+}
+function lzGyroPage(body){
+  const i=lzAxisIndex(2), b=i<0?null:lizardBindings[i];
+  body.appendChild(pickToggle("Moves the mouse cursor", !!b, on=>{ lzSetAnalog(LZO.AXIS, 2, on); pickerPage(body, lzGyroPage); }));
+  if(!b) return;
+  body.appendChild(pickHead("Active"));
+  body.appendChild(lzSegmented(LZ_GYRO_ACT, b.od[1], v=>{ b.od[1]=v; lzCommit(); pickerPage(body, lzGyroPage); }));
+  if(b.od[1]===3){
+    const row=document.createElement("div"); row.className="pickrow static"; row.style.marginTop="8px";
+    const l=document.createElement("span"); l.textContent="Hold";
+    row.append(l, lzInputButton(b.hold, "pick input", "Hold to aim", v=>{ b.hold=v; lzCommit(); }));
+    body.appendChild(row);
+  }
+}
+
+// ===================== Gamepad binder (per emulated type) =====================
+// Only some controls can be rebound in the gamepad modes: the four paddles, QAM and the trackpads. The rest are
+// drawn with the button they send on this controller type, and can't be clicked.
+const GP_FIXED = {a:1,b:2,x:3,y:4,lb:5,rb:6,select:9,start:10,steam:11,lt:19,rt:20};
+// button codes grouped for the picker (tritonFromCode vocabulary; each type labels its own subset)
+const GP_GROUPS = [["Face",[1,2,3,4]],["D-pad",[12,13,14,15]],["Shoulders & triggers",[5,6,19,20]],
+  ["Stick clicks",[7,8]],["System",[9,10,11,16,17,18]]];
+// back-paddle field order (40 + et*9 + i): L4, R4, L5, R5
+const GP_BACK = {l4:0, r4:1, l5:2, r5:3};
+function mkGamepadBinder(def, et){
+  const st={mapField0:PAD_MAP_FIELD0, back:[0,0,0,0], qam:0, padStick:[0,0], stickCap:false, on:[0,0], codes:PAD_MAP_DEFAULTS.flat(), zoneCap:false, mapCap:false};
+  const name=c=>def.labels[c]||("#"+c);
+  const fixedWhy=what=>what+" Remapping the main buttons, sticks and D-pad on a gamepad type needs firmware support that "+
+    "doesn't exist yet. The back paddles, the QAM button and the trackpads can be rebound now; for keyboard and mouse "+
+    "keys, use the Lizard map.";
+  const info=id=>{
+    const i=infoRaw(id);
+    if(i.state==="fixed" && !i.why) i.why=fixedWhy(i.text&&!/^(Gyro|Touchpad)$/.test(i.text)?
+      "On the "+def.name+" tab this always sends "+i.text+"."+(/^(lstick|rstick)$/.test(id)?"":
+      (["a","b","x","y"].includes(id)?" The A/B + X/Y swap toggle above flips the face buttons.":"")):
+      "This control isn't rebindable on a gamepad type.");
+    return i;
+  };
+  const infoRaw=id=>{
+    if(id in GP_BACK){ const c=st.back[GP_BACK[id]]; return c?{text:name(c),state:"bound"}:{text:"—",state:"empty"}; }
+    if(id==="qam") return st.qam?{text:name(st.qam),state:"bound"}:{text:"default",state:"empty"};
+    if(id==="lpad"||id==="rpad"){
+      const pad=id==="lpad"?0:1;
+      if(!st.stickCap && !st.zoneCap) return {text:"Touchpad",state:"fixed"};
+      if(st.padStick[pad]) return {text:"→ "+(st.padStick[pad]===1?"L":"R")+" stick",state:"bound"};
+      if(st.on[pad]) return {text:"Zones",state:"bound"};
+      return {text:"Touchpad",state:"empty"};
+    }
+    if(id in GP_FIXED) return {text:name(GP_FIXED[id]),state:"fixed"};
+    if(/^d(up|dn|lf|rt)$/.test(id)) return {text:"",state:"fixed",title:"D-pad"};
+    if(id==="lstick") return {text:"L stick",state:"fixed"};
+    if(id==="rstick") return {text:"R stick",state:"fixed"};
+    return {text:id==="gyro"?"Gyro":"",state:"fixed"};
+  };
+  const codePicker=(body,cur,none,onPick)=>chipGroups(body, [["",[[0,none]]],
+    ...GP_GROUPS.map(([g,codes])=>[g, codes.filter(c=>def.labels[c]).map(c=>[c,def.labels[c]])])], cur, onPick);
+  const onPart=(id,el)=>{
+    const p=CTRL_PART[id];
+    openPicker(el, p.name, body=>{
+      if(id in GP_BACK){
+        const i=GP_BACK[id];
+        codePicker(body, st.back[i], "Nothing", v=>{ st.back[i]=+v; render.update(); closePicker(); el.focus(); setField(40+et*9+i, +v); });
+      } else if(id==="qam"){
+        codePicker(body, st.qam, "Default (per mode)", v=>{ st.qam=+v; render.update(); closePicker(); el.focus(); setField(40+et*9+4, +v); });
+      } else pickerPage(body, (b,me)=>padPage(b, id==="lpad"?0:1, me));
+    });
+  };
+  function padPage(body, pad, me){
+    if(st.stickCap){
+      body.appendChild(pickHead("Acts as"));
+      body.appendChild(lzSegmented(PAD_STICK_OPTS, st.padStick[pad], v=>{
+        st.padStick[pad]=v; render.update(); setField(PAD_STICK_FIELD0+et*2+pad, v); }));
+    }
+    if(!st.zoneCap) return;
+    body.appendChild(pickHead("Press zones"));
+    body.appendChild(pickToggle("Press fires the zone's button", !!st.on[pad], on=>{
+      st.on[pad]=on?1:0; render.update(); setField(PAD_DPAD_FIELD0+et*2+pad, on?1:0); pickerPage(body, me.render, me.back); }));
+    const dia=mkPadDiagram(pad, z=>{ const c=st.codes[pad*5+z]; return c?{text:name(c)}:{empty:true}; }, z=>{
+      if(!st.mapCap){ log("this firmware can't rebind trackpad zones — update it to change them"); return; }
+      pickerPage(body, b=>{
+        b.appendChild(pickHead(PAD_NAMES[pad]+" — "+PAD_ZONE_NAMES[z]));
+        codePicker(b, st.codes[pad*5+z], "Nothing", v=>{
+          st.codes[pad*5+z]=+v; setField(st.mapField0+et*10+pad*5+z, +v); pickerPage(body, me.render, me.back); });
+      }, me);
+    });
+    dia.el.classList.add("small"); if(!st.on[pad]) dia.el.classList.add("dim");
+    body.appendChild(dia.el);
+    body.appendChild(Object.assign(document.createElement("p"),{className:"note",
+      textContent:"A firm press or a click fires the button of the zone under your finger, and the pad stops reporting as a touchpad. For keyboard and mouse keys, use Lizard mode."}));
+  }
+  const render=mkControllerRender(info, onPart);
+  function apply(s){ Object.assign(st, s); render.update(); }
+  return {el:render.el, apply};
+}
+
 function mkSelect(def, includeNone){
   const sel=document.createElement("select");
   if(includeNone){ const o=document.createElement("option"); o.value=0; o.textContent="— none —"; sel.appendChild(o); }
@@ -714,7 +1450,7 @@ function setTab(et){
     tab.onclick=()=>setTab(et); bar.appendChild(tab);
     // panel
     const sec=document.createElement("div"); sec.style.cssText="background:#0e1017;border:1px solid #232a3a;border-radius:8px;padding:12px 14px;display:none";
-    const rec={sec,tab,activeDot:tab.querySelector(".active-dot"),back:[],qam:null,abSwap:null,pad:null,led:null,ledV:null,rumble:null,padStick:[],padDpad:[],padMap:[],padMapRows:[]};
+    const rec={sec,tab,activeDot:tab.querySelector(".active-dot"),abSwap:null,pad:null,led:null,ledV:null,rumble:null,binder:null};
     // A/B swap + trackpad haptics + rumble toggles
     const tog=document.createElement("div"); tog.className="row";
     tog.innerHTML='<label>A/B + X/Y swap</label>';
@@ -728,20 +1464,6 @@ function setTab(et){
     ab.onclick=()=>{ const on=ab.classList.contains("active"); setField(40+et*9+5, on?0:1); };
     pad.onclick=()=>{ const on=pad.classList.contains("active"); setField(40+et*9+6, on?0:1); };
     rumble.onclick=()=>{ const on=rumble.classList.contains("active"); setField(40+et*9+8, on?0:1); };
-    // back paddles
-    for(let i=0;i<4;i++){
-      const row=document.createElement("div"); row.className="row";
-      const lab=document.createElement("label"); lab.textContent=BACK_LABELS[i]; row.appendChild(lab);
-      const sel=mkSelect(def,true); row.appendChild(sel); sec.appendChild(row);
-      sel.addEventListener("change",()=>setField(40+et*9+i, +sel.value));
-      rec.back.push(sel);
-    }
-    // QAM
-    { const row=document.createElement("div"); row.className="row";
-      const lab=document.createElement("label"); lab.textContent="QAM (3 dots)"; row.appendChild(lab);
-      const sel=mkSelect(def,false); row.appendChild(sel); sec.appendChild(row);
-      sel.addEventListener("change",()=>setField(40+et*9+4, +sel.value));
-      rec.qam=sel; }
     // LED brightness
     { const row=document.createElement("div"); row.className="row";
       const lab=document.createElement("label"); lab.textContent="LED brightness"; row.appendChild(lab);
@@ -752,37 +1474,9 @@ function setTab(et){
       sl.addEventListener("change",()=>setField(40+et*9+7, +sl.value));
       sec.appendChild(row);
       rec.led=sl; rec.ledV=vspan; }
-    // trackpad -> joystick mapping (one select per pad)
-    for(let pad=0; pad<2; pad++){
-      const row=document.createElement("div"); row.className="row";
-      const lab=document.createElement("label"); lab.textContent=PAD_STICK_LABELS[pad]; row.appendChild(lab);
-      const sel=document.createElement("select");
-      for(const [v,lbl] of PAD_STICK_OPTS){ const o=document.createElement("option"); o.value=v; o.textContent=lbl; sel.appendChild(o); }
-      row.appendChild(sel); sec.appendChild(row);
-      sel.addEventListener("change",()=>setField(PAD_STICK_FIELD0+et*2+pad, +sel.value));
-      rec.padStick.push(sel);
-    }
-    // trackpad click -> D-pad / face buttons (one select per pad)
-    for(let pad=0; pad<2; pad++){
-      const row=document.createElement("div"); row.className="row";
-      const lab=document.createElement("label"); lab.textContent=PAD_DPAD_LABELS[pad]; row.appendChild(lab);
-      const sel=document.createElement("select");
-      for(const [v,lbl] of PAD_DPAD_OPTS[pad]){ const o=document.createElement("option"); o.value=v; o.textContent=lbl; sel.appendChild(o); }
-      row.appendChild(sel); sec.appendChild(row);
-      sel.addEventListener("change",()=>setField(PAD_DPAD_FIELD0+et*2+pad, +sel.value));
-      rec.padDpad.push(sel);
-    }
-    // what each zone of a mapped pad presses (one select per zone)
-    for(let pad=0; pad<2; pad++){
-      for(const z of PAD_ZONE_ORDER){
-        const row=document.createElement("div"); row.className="row";
-        const lab=document.createElement("label"); lab.textContent=PAD_MAP_PREFIX[pad]+" \u2014 "+PAD_ZONE_NAMES[z]; row.appendChild(lab);
-        const sel=mkSelect(def,true); row.appendChild(sel); sec.appendChild(row);
-        sel.addEventListener("change",()=>setField(PAD_MAP_FIELD0+et*10+pad*5+z, +sel.value));
-        // indexed by field order (pad*5+zone), not display order, so readback and backup stay in step
-        rec.padMap[pad*5+z]=sel; rec.padMapRows[pad*5+z]=row;
-      }
-    }
+    // controller render: paddles, QAM and trackpads are clickable; the rest show what they send
+    rec.binder=mkGamepadBinder(def, et);
+    sec.appendChild(rec.binder.el);
     host.appendChild(sec); typeEls.push(rec);
   });
   setTab(0);
@@ -1574,10 +2268,8 @@ function applyBlob(p){
 
   // per-type trackpad->stick mapping (blob v20, firmware p[187..194] -> JS p[185..192])
   const padStickCap=(p[0]>=20 && p.length>192);
-  // per-type trackpad click->buttons mapping (blob v23, firmware p[197..204] -> JS p[195..202])
-  const padDpadCap=(p[0]>=23 && p.length>202);
-  // per-type trackpad zone bindings (blob v24, firmware p[205..244] -> JS p[203..242])
-  const padMapCap=(p[0]>=24 && p.length>242);
+  // per-type trackpad click->buttons mapping and zone bindings (see padLayout)
+  const padLay=padLayout(p), padDpadCap=!!padLay, padMapCap=!!padLay;
   const gitDirty=(p.length>38?p[38]:0); let buildId="";
   for(let i=39;i<51 && i<p.length && p[i];i++) buildId+=String.fromCharCode(p[i]);
   $("#stBuild").innerHTML = buildId
@@ -1597,27 +2289,15 @@ function applyBlob(p){
     typeEls.forEach((rec,et)=>{
       const q=73+et*9;
       const back=[p[q],p[q+1],p[q+2],p[q+3]], qam=p[q+4], ab=p[q+5], pad=p[q+6], led=p[q+7], rum=p[q+8];
-      rec.back.forEach((sel,i)=>{ if(document.activeElement!==sel) sel.value=back[i]; });
-      if(document.activeElement!==rec.qam) rec.qam.value=qam;
       rec.abSwap.textContent=ab?"on":"off"; rec.abSwap.classList.toggle("active",!!ab);
       rec.pad.textContent=pad?"on":"off"; rec.pad.classList.toggle("active",!!pad);
       rec.rumble.textContent=rum?"on":"off"; rec.rumble.classList.toggle("active",!!rum);
       if(document.activeElement!==rec.led){ rec.led.value=led; rec.ledV.textContent=(led===0)?"Auto":led+"%"; }
-      rec.padStick.forEach((sel,pad)=>{
-        // hidden entirely on firmware too old to speak the mapping, so the panel never shows a dead control
-        sel.parentNode.classList.toggle("hide", !padStickCap);
-        if(padStickCap && document.activeElement!==sel) sel.value=p[185+et*2+pad];
-      });
-      rec.padDpad.forEach((sel,pad)=>{
-        sel.parentNode.classList.toggle("hide", !padDpadCap);
-        if(padDpadCap && document.activeElement!==sel) sel.value=p[195+et*2+pad];
-      });
-      rec.padMap.forEach((sel,i)=>{
-        // hidden on firmware without bindings, and for a pad whose click mapping is off (nothing to bind)
-        const on=padMapCap && p[195+et*2+Math.floor(i/5)]!==0;
-        rec.padMapRows[i].classList.toggle("hide", !on);
-        if(padMapCap && document.activeElement!==sel) sel.value=p[203+et*10+i];
-      });
+      rec.binder.apply({back, qam, stickCap:padStickCap,
+        padStick:padStickCap?[p[185+et*2],p[186+et*2]]:[0,0],
+        zoneCap:padDpadCap, on:padLay?[p[padLay.dpad+et*2],p[padLay.dpad+1+et*2]]:[0,0],
+        mapCap:padMapCap, mapField0:padLay?padLay.mapField0:PAD_MAP_FIELD0,
+        codes:padLay?Array.from({length:10},(_,i)=>p[padLay.map+et*10+i]):PAD_MAP_DEFAULTS.flat()});
       // dot marks the type matching the current puck mode
       rec.activeDot.style.display = (et===activeEt) ? "" : "none";
     });
@@ -1740,10 +2420,8 @@ function buildBackup(p, bp){
     const t={back:[p[q],p[q+1],p[q+2],p[q+3]], qam:p[q+4], abSwap:p[q+5], pad:p[q+6], led:p[q+7], rumble:p[q+8]};
     // pad->stick mapping only exists from protocol v20; omit on older pucks so a restore can't replay defaults
     if(p[0]>=21 && p.length>192) t.padStick=[p[185+et*2],p[186+et*2]];
-    // click->buttons mapping only exists from protocol v23
-    if(p[0]>=23 && p.length>202) t.padDpad=[p[195+et*2],p[196+et*2]];
-    // zone bindings only exist from protocol v24
-    if(p[0]>=24 && p.length>242) t.padMap=Array.from({length:10},(_,i)=>p[203+et*10+i]);
+    const lay=padLayout(p);
+    if(lay){ t.padDpad=[p[lay.dpad+et*2],p[lay.dpad+1+et*2]]; t.padMap=Array.from({length:10},(_,i)=>p[lay.map+et*10+i]); }
     types.push(t); }
   const cfg={ mode:p[1], mDiv:p[2], mFric:p[3], persistMode:p[22], chord:[p[23],p[24],p[25]], types };
   // D-pad chords only exist from protocol v18, the Switch gyro mapping from v19; omit the keys entirely on
@@ -1757,7 +2435,9 @@ function buildBackup(p, bp){
   // lizardBusy while the initial 0x11 fetch is in flight); if the load is still pending the
   // map snapshot would be empty, which would incorrectly clear bindings on restore.
   if(lizardLoaded && lizardCapable() && !lizardBusy)
-    cfg.lizardMap=lizardBindings.map(b=>({outType:b.outType,od:b.od.slice(),trig:b.trig>>>0,hold:b.hold>>>0}));
+    { cfg.lizardMap=lizardBindings.map(b=>({outType:b.outType,od:b.od.slice(),trig:Number(b.trig)||0,hold:Number(b.hold)||0}));
+    // masks are the native 64-bit map encoding; backups without this key hold the 32-bit legacy one
+    cfg.lizardMask=2; }
   return { magic:"openpuck-backup", version:(cfg.lizardMap?2:1), bonds, config:cfg };
 }
 function downloadBackup(obj){
@@ -1802,7 +2482,7 @@ async function importBackup(file){
   // Switch gyro mapping when the backup carries them), per-type config (9 each), the lizard bindings, 4 bond
   // slots, and the final commit.
   const typeN=Array.isArray(c.types)?Math.min(c.types.length,4):0;
-  const lizardN=(Array.isArray(c.lizardMap) && lizardCapable())?Math.min(c.lizardMap.length,LZ_MAX):0;
+  const lizardN=(Array.isArray(c.lizardMap) && lizardCapable())?Math.min(c.lizardMap.length,lzMax()):0;
   const baseN=6 + (Array.isArray(c.chordD)?4:0) + (c.swGyroLegacy!==undefined?1:0);
   const padStickN=Array.isArray(c.types)?c.types.slice(0,typeN).filter(t=>Array.isArray(t.padStick)).length*2:0;
   const padDpadN=Array.isArray(c.types)?c.types.slice(0,typeN).filter(t=>Array.isArray(t.padDpad)).length*2:0;
@@ -1848,25 +2528,27 @@ async function importBackup(file){
         await sf(40+et*9+8, t.rumble!==undefined?t.rumble:1);
         if(Array.isArray(t.padStick)){ await sf(PAD_STICK_FIELD0+et*2, t.padStick[0]); await sf(PAD_STICK_FIELD0+et*2+1, t.padStick[1]); }
         if(Array.isArray(t.padDpad)){ await sf(PAD_DPAD_FIELD0+et*2, t.padDpad[0]); await sf(PAD_DPAD_FIELD0+et*2+1, t.padDpad[1]); }
-        if(Array.isArray(t.padMap)){ for(let i=0;i<10;i++) await sf(PAD_MAP_FIELD0+et*10+i, t.padMap[i]); } }
+        const lay=padLayout(lastP);
+        if(lay && Array.isArray(t.padMap)){ for(let i=0;i<10;i++) await sf(lay.mapField0+et*10+i, t.padMap[i]); } }
       log("settings replayed ("+(baseN+typeN*9)+" fields)");
     } else { log("settings replayed ("+baseN+" fields — no per-type config in this backup)"); }
     // restore the lizard map if the backup includes it (version 2+) and the puck speaks v16+.
     // pre-lizard-map backups simply lack c.lizardMap; skip silently so they still import cleanly.
     if(lizardN){
       stage="Restoring button map"; tick();
-      const map=c.lizardMap.slice(0,LZ_MAX);
+      const map=c.lizardMap.slice(0,lzMax()), v2=lzPanelV2(), ops=lzV2Ops();
+      const native=(c.lizardMask===2), mask=v=>native?(Number(v)||0):lzLegacyMaskToV2(v);
       await send([0x13, map.length&0xff]); // begin edit (set count)
       for(let i=0;i<map.length;i++){
         const b=map[i], od=(b.od||[]).slice(0,7); while(od.length<7) od.push(0);
-        const t=(b.trig||0)>>>0, h=(b.hold||0)>>>0;
-        await send([0x12, i, (b.outType||0)&0xff, ...od.map(x=>(x||0)&0xff),
-          t&0xff,(t>>>8)&0xff,(t>>>16)&0xff,(t>>>24)&0xff,
-          h&0xff,(h>>>8)&0xff,(h>>>16)&0xff,(h>>>24)&0xff]);
+        const cmd=[v2?ops.set:0x12, i, (b.outType||0)&0xff, ...od.map(x=>(x||0)&0xff)];
+        if(v2){ lzWriteLE(cmd,mask(b.trig),8); lzWriteLE(cmd,mask(b.hold),8); }
+        else{ lzWriteLE(cmd,lzV2MaskToLegacy(mask(b.trig)),4); lzWriteLE(cmd,lzV2MaskToLegacy(mask(b.hold)),4); }
+        await send(cmd);
         step++; tick();
       }
-      await send([0x14]); // commit + persist to flash
-      await readLizard(); // drain the 0xAA echo so the pipe is clean for bond writes
+      // commit + persist, draining the 0xAA echo so the pipe is clean for bond writes
+      if(v2) await lzV2ReadMap(ops.save); else { await send([0x14]); await readLizard(); }
       log("lizard map restored — "+map.length+" bindings");
     }
     // write each bond slot with its own small command [0x0D][slot][used][24-byte rec]
@@ -3014,62 +3696,110 @@ function lzV2Select(options,value,onchange,noneLabel){
 	s.onchange=()=>onchange(Number(s.value));
 	return s;
 }
+// Protocol 24 adds trackpad-zone trigger bits (40..49) and raises the map to 64 bindings.
+const LZ_ZONES_PROTOCOL = 24;
+function lzZonesCap(){ return !!(lastP&&lastP[0]>=LZ_ZONES_PROTOCOL); }
+function lzMax(){ return lzZonesCap()?64:32; }
+const lzZoneBit = (pad,z) => lzPow2(40+pad*5+z);
+const LZ_ZONE_ARROW = ["↑","↓","←","→","center"];
+for(let pad=0; pad<2; pad++) for(let z=0; z<5; z++)
+  LZ_BTNS.push([lzZoneBit(pad,z), (pad?"Right":"Left")+" pad "+LZ_ZONE_ARROW[z]+" press"]);
+const LZ_BTN_GROUPS = [
+  ["Face",[0x1,0x2,0x4,0x8]],
+  ["D-pad",[0x2000,0x400,0x1000,0x800]],
+  ["Bumpers & triggers",[0x80000,0x200,0x8000000,0x800000]],
+  ["Back buttons",[0x20000,0x40000,0x80,0x100]],
+  ["System",[0x40,0x4000,0x10000,0x10]],
+  ["Stick clicks",[0x8000,0x20]],
+  ["Left stick direction",[35,34,33,32].map(lzPow2)],
+  ["Right stick direction",[39,38,37,36].map(lzPow2)],
+  ["Trackpad click & touch",[0x4000000,0x2000000,0x400000,0x200000]],
+  ["Left pad press zones",[0,3,1,2,4].map(z=>lzZoneBit(0,z))],
+  ["Right pad press zones",[0,3,1,2,4].map(z=>lzZoneBit(1,z))],
+];
+function lzInputGroups(){
+  return LZ_BTN_GROUPS
+    .filter(([g])=>lzZonesCap() || !/press zones/.test(g))
+    .map(([g,vals])=>[g, vals.map(v=>[v,lzBtnLabel(v)])]);
+}
+// A chip-button that opens a grouped input picker; noneLabel names the "no input" choice.
+function lzInputButton(value, noneLabel, title, onchange){
+  const btn=document.createElement("button"); btn.type="button"; btn.className="pickbtn";
+  const paint=()=>{ btn.textContent=Number(value)?lzBtnLabel(value):noneLabel; btn.classList.toggle("empty",!Number(value)); };
+  paint();
+  btn.onclick=()=>openPicker(btn, title, body=>{
+    chipGroups(body, [["",[[0,noneLabel]]], ...lzInputGroups()], value, v=>{
+      value=Number(v); paint(); onchange(value); closePicker(); btn.focus(); });
+  });
+  return btn;
+}
+function lzSegmented(options, value, onchange){
+  const row=document.createElement("div"); row.className="chips"; row.style.display="inline-flex";
+  for(const [v,label] of options) row.appendChild(mkChip(label, Number(v)===Number(value), ()=>{
+    onchange(Number(v)); [...row.children].forEach(c=>c.classList.toggle("on", c.textContent===label)); }));
+  return row;
+}
+
 function lzV2Render(){
-	const host=document.getElementById("lizardList");
-	if(!host) return;
-	host.innerHTML="";
-	lizardBindings.forEach((b,idx)=>{
-		if(!b.od) b.od=[0,0,0,0,0,0,0];
-		while(b.od.length<7) b.od.push(0);
-		const box=document.createElement("div");
-		box.style.cssText="border:1px solid #232a3a;border-radius:8px;padding:9px;margin:7px 0;background:#0e1017";
-		const top=document.createElement("div");
-		top.className="row"; top.style.flexWrap="wrap";
+  const host=document.getElementById("lizardList");
+  if(!host) return;
+  host.innerHTML="";
+  lizardBindings.forEach((b,idx)=>{
+    if(!b.od) b.od=[0,0,0,0,0,0,0];
+    while(b.od.length<7) b.od.push(0);
+    const box=document.createElement("div"); box.className="lzrow";
+    const top=document.createElement("div");
+    top.className="row"; top.style.cssText="margin:0;gap:8px";
+    const analog=(b.outType===LZO.AXIS||b.outType===LZO.SCROLL);
+    if(!analog){
+      top.append(lzNote("When"), lzInputButton(b.trig,"pick input","Trigger",v=>b.trig=v),
+        lzNote("+ hold"), lzInputButton(b.hold,"nothing","Also hold",v=>b.hold=v));
+    }else top.append(lzNote("Analog source"));
+    top.append(lzNote("→"));
+    const types=Object.keys(LZ_OUT_LABELS).map(Number).map(v=>[v,LZ_OUT_LABELS[v]]);
+    const typ=lzV2Select(types,b.outType,v=>{b.outType=v;lzV2Render();});
+    typ.style.cssText="flex:0 1 auto;min-width:0";
+    top.appendChild(typ);
+    const del=document.createElement("button"); del.textContent="Remove"; del.style.marginLeft="auto";
+    del.onclick=()=>{lizardBindings.splice(idx,1);lzV2Render();};
+    top.appendChild(del); box.appendChild(top);
 
-		const trig=lzV2Select(LZ_BTNS,b.trig,v=>b.trig=v,"— trigger —");
-		const hold=lzV2Select(LZ_BTNS,b.hold,v=>b.hold=v,"— no hold —");
-		const types=Object.keys(LZ_OUT_LABELS).map(Number).map(v=>[v,LZ_OUT_LABELS[v]]);
-		const typ=lzV2Select(types,b.outType,v=>{b.outType=v;lzV2Render();});
-		top.append("Input ",trig," Hold ",hold," → ",typ);
+    const detail=document.createElement("div");
+    detail.className="row"; detail.style.cssText="margin:8px 0 0;gap:8px";
+    if(b.outType===LZO.KBD){
+      const keyBtn=document.createElement("button"); keyBtn.type="button"; keyBtn.className="pickbtn";
+      const paint=()=>{ const l=kbdLabel(b.od); keyBtn.textContent=l||"choose key"; keyBtn.classList.toggle("empty",!l); };
+      paint();
+      keyBtn.onclick=()=>openPicker(keyBtn,"Keyboard key",body=>{
+        const cand={mod:b.od[0], keys:b.od.slice(1).filter(Boolean)};
+        kbdEditor(body, cand, od=>{ b.od=od; paint(); closePicker(); keyBtn.focus(); }, "Use");
+      });
+      detail.append(lzNote("Key"), keyBtn);
+    }else if(b.outType===LZO.MBTN){
+      detail.append(lzNote("Mouse"), lzSegmented(LZ_MBTNS,b.od[0],v=>b.od[0]=v));
+    }else if(b.outType===LZO.AXIS){
+      detail.append(lzNote("Source"), lzV2Select(LZ_AXIS_SRC,b.od[0],v=>{b.od[0]=v;lzV2Render();}));
+      if(b.od[0]===2){
+        detail.append(lzNote("Gyro activation"), lzV2Select(LZ_GYRO_ACT,b.od[1],v=>b.od[1]=v));
+      }
+    }else if(b.outType===LZO.SCROLL){
+      detail.append(lzNote("Source: Left trackpad"));
+      b.od[0]=0;
+    }else if(b.outType===LZO.CONSUMER){
+      detail.append(lzNote("Media"), lzSegmented(LZ_CONSUMER,b.od[0],v=>b.od[0]=v));
+    }
+    box.appendChild(detail); host.appendChild(box);
+  });
+  const add=document.getElementById("lzAdd"); if(add) add.disabled=lizardBindings.length>=lzMax();
+  lzBinderRender();
+}
+function lzNote(t){ const s=document.createElement("span"); s.className="note"; s.style.margin="0"; s.textContent=t; return s; }
 
-		const del=document.createElement("button"); del.textContent="Remove";
-		del.style.marginLeft="auto";
-		del.onclick=()=>{lizardBindings.splice(idx,1);lzV2Render();};
-		top.appendChild(del); box.appendChild(top);
+function lzStatus(t){ const st=document.getElementById("lzStatus"); if(st) st.textContent=t; }
 
-		const detail=document.createElement("div");
-		detail.className="row"; detail.style.cssText="margin-top:7px;flex-wrap:wrap";
-		if(b.outType===LZO.KBD){
-			detail.append("Modifiers ");
-			for(const [bit,label] of LZ_MODS){
-				const c=document.createElement("input"); c.type="checkbox"; c.checked=!!(b.od[0]&bit);
-				c.onchange=()=>{ if(c.checked)b.od[0]|=bit;else b.od[0]&=~bit; };
-				const l=document.createElement("label"); l.style.marginRight="7px"; l.append(c," "+label); detail.appendChild(l);
-			}
-			for(let k=1;k<7;k++){
-				detail.append(" Key "+k+" ");
-				detail.appendChild(lzV2Select(LZ_KEYS,b.od[k],v=>b.od[k]=v));
-			}
-		}else if(b.outType===LZO.MBTN){
-			detail.append("Mouse ");
-			detail.appendChild(lzV2Select(LZ_MBTNS,b.od[0],v=>b.od[0]=v));
-		}else if(b.outType===LZO.AXIS){
-			detail.append("Source ");
-			detail.appendChild(lzV2Select(LZ_AXIS_SRC,b.od[0],v=>{b.od[0]=v;lzV2Render();}));
-			if(b.od[0]===2){
-				detail.append(" Gyro activation ");
-				detail.appendChild(lzV2Select(LZ_GYRO_ACT,b.od[1],v=>b.od[1]=v));
-			}
-			trig.disabled=true; hold.disabled=true;
-		}else if(b.outType===LZO.SCROLL){
-			detail.append("Source: Left trackpad");
-			b.od[0]=0; trig.disabled=true; hold.disabled=true;
-		}else if(b.outType===LZO.CONSUMER){
-			detail.append("Media ");
-			detail.appendChild(lzV2Select(LZ_CONSUMER,b.od[0],v=>b.od[0]=v));
-		}
-		box.appendChild(detail); host.appendChild(box);
-	});
+// The status-blob poll shares the bulk pipe; let an in-flight refresh land before a map transfer.
+async function lzV2Quiesce(){
+  for(let i=0;i<25 && inflight;i++) await new Promise(r=>setTimeout(r,20));
 }
 
 async function lzV2ReadMap(op){
@@ -3085,7 +3815,7 @@ async function lzV2ReadMap(op){
 		if(!expected){
 			let start=-1;
 			for(let i=0;i+1<buf.length;i++){
-				if(buf[i]===0xAA && buf[i+1]<=LZ_MAX){ start=i; break; }
+				if(buf[i]===0xAA && buf[i+1]<=64){ start=i; break; }
 			}
 			if(start<0){ if(buf.length>1024)buf=[]; continue; }
 			if(start) buf=buf.slice(start);
@@ -3107,6 +3837,7 @@ async function lzV2Load(){
 	if(lizardBusy||!dev)return;
 	lizardBusy=true;
 	try{
+		await lzV2Quiesce();
 		const ops=lzV2Ops();
 		lizardBindings=await lzV2ReadMap(lzPanelV2()?ops.dump:0x11);
 		lzV2Render();
@@ -3116,13 +3847,17 @@ async function lzV2Load(){
 	finally{lizardBusy=false;}
 }
 async function lzV2Save(){
-	if(lizardBusy||!dev)return;
+	if(!dev)return;
+	if(lizardBusy){ lzStatus("busy — press Save to device again in a moment"); return; }
 	lizardBusy=true;
 	try{
+		await lzV2Quiesce();
 		const v2=lzPanelV2(), ops=lzV2Ops();
 		if(!v2&&lizardBindings.some(b=>lzHasRStickVirtual(b.trig)||lzHasRStickVirtual(b.hold)))
 			throw new Error("R-stick directions require firmware protocol v20+");
-		const count=Math.min(LZ_MAX,lizardBindings.length);
+		if(!lzZonesCap()&&lizardBindings.some(b=>Number(b.trig)>=lzPow2(40)||Number(b.hold)>=lzPow2(40)))
+			throw new Error("trackpad press zones need firmware protocol v24+");
+		const count=Math.min(lzMax(),lizardBindings.length);
 		await send([0x13,count]);
 		for(let i=0;i<count;i++){
 			const b=lizardBindings[i], cmd=[v2?ops.set:0x12,i,b.outType||0];
@@ -3139,8 +3874,10 @@ async function lzV2Save(){
 }
 async function lzV2Reset(){
 	if(lizardBusy||!dev)return;
+	if(!confirm("Reset the lizard map to the built-in defaults? Unsaved edits are lost.")) return;
 	lizardBusy=true;
 	try{
+		await lzV2Quiesce();
 		const ops=lzV2Ops();
 		lizardBindings=await lzV2ReadMap(lzPanelV2()?ops.reset:0x15);
 		lzV2Render();
@@ -3157,7 +3894,7 @@ function lzV2InstallHandlers(){
 	const save=document.getElementById("lzSave");
 	const reload=document.getElementById("lzReload");
 	const reset=document.getElementById("lzReset");
-	if(add)add.onclick=()=>{if(lizardBindings.length<LZ_MAX){lizardBindings.push({outType:1,od:[0,0,0,0,0,0,0],trig:0,hold:0});lzV2Render();}};
+	if(add)add.onclick=()=>{if(lizardBindings.length<lzMax()){lizardBindings.push({outType:1,od:[0,0,0,0,0,0,0],trig:0,hold:0});lzV2Render();}};
 	if(save)save.onclick=lzV2Save;
 	if(reload)reload.onclick=lzV2Load;
 	if(reset)reset.onclick=lzV2Reset;

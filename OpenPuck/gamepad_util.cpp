@@ -125,15 +125,39 @@ static uint32_t padZoneButton(uint8_t code)
 	return tritonFromCode(code);
 }
 
+uint8_t padPressUpdate(PadPress &st, bool hwClick, bool touched, int16_t x,
+		       int16_t y, int16_t pressure, bool *edge)
+{
+	bool pressed = hwClick ||
+		       (touched &&
+			pressure >= (st.down ? PAD_PRESS_OFF : PAD_PRESS_ON));
+	st.down = pressed;
+	if (!pressed) {
+		*edge = st.latch != 0;
+		st.latch = 0;
+		return 0;
+	}
+	*edge = false;
+	if (!st.latch) {
+		int32_t ax = x < 0 ? -(int32_t)x : x;
+		int32_t ay = y < 0 ? -(int32_t)y : y;
+		uint8_t zone =
+			(ax < PAD_DPAD_DEADZONE && ay < PAD_DPAD_DEADZONE) ?
+				PZ_CENTER :
+			(ay >= ax) ? (y > 0 ? PZ_UP : PZ_DOWN) :
+				     (x < 0 ? PZ_LEFT : PZ_RIGHT);
+		st.latch = (uint8_t)(1 + zone);
+		*edge = true;
+	}
+	return st.latch;
+}
+
 uint32_t padDpadApply(uint8_t slot, uint32_t b, int16_t lpx, int16_t lpy,
 		      int16_t rpx, int16_t rpy, int16_t lpress, int16_t rpress)
 {
 	static const uint32_t CLICK[2] = { TB_LPADC, TB_RPADC };
 	static const uint32_t TOUCH[2] = { TB_LPADT, TB_RPADT };
-	// 0 = nothing latched, else 1 + zone index (4 = center)
-	static uint8_t latch[NSLOT][2] = {};
-	// pad currently counted as pressed (soft press or hardware click)
-	static bool down[NSLOT][2] = {};
+	static PadPress st[NSLOT][2] = {};
 	const int16_t px[2] = { lpx, rpx };
 	const int16_t py[2] = { lpy, rpy };
 	const int16_t pr[2] = { lpress, rpress };
@@ -143,32 +167,16 @@ uint32_t padDpadApply(uint8_t slot, uint32_t b, int16_t lpx, int16_t lpy,
 	for (int pad = 0; pad < 2; pad++) {
 		if (!g_padDpad[pad])
 			continue;
-		bool hw = (b & CLICK[pad]) != 0;
-		bool touched = (b & TOUCH[pad]) != 0;
-		bool pressed = hw ||
-			       (touched &&
-				pr[pad] >= (down[slot][pad] ? PAD_PRESS_OFF :
-							      PAD_PRESS_ON));
-		down[slot][pad] = pressed;
+		bool edge;
+		uint8_t latch = padPressUpdate(st[slot][pad],
+					       (b & CLICK[pad]) != 0,
+					       (b & TOUCH[pad]) != 0, px[pad],
+					       py[pad], pr[pad], &edge);
 		b &= ~CLICK[pad];
-		if (!pressed) {
-			if (latch[slot][pad])
-				padClickHaptic(slot, (uint8_t)pad);
-			latch[slot][pad] = 0;
-			continue;
-		}
-		if (!latch[slot][pad]) {
-			int32_t x = px[pad], y = py[pad];
-			int32_t ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
-			int dir = (ax < PAD_DPAD_DEADZONE &&
-				   ay < PAD_DPAD_DEADZONE) ?
-					  4 :
-				  (ay >= ax) ? (y > 0 ? 0 : 1) :
-					       (x < 0 ? 2 : 3);
-			latch[slot][pad] = (uint8_t)(1 + dir);
+		if (edge)
 			padClickHaptic(slot, (uint8_t)pad);
-		}
-		b |= padZoneButton(g_padMap[pad][latch[slot][pad] - 1]);
+		if (latch)
+			b |= padZoneButton(g_padMap[pad][latch - 1]);
 	}
 	return b;
 }

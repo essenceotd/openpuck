@@ -107,10 +107,11 @@ static bool boardCommand(uint8_t op)
 //                [v22: p[196] RF recovery status/journal transport capability marker (0x52)]
 //                [v23: p[197..204] per-type trackpad click->buttons map, 4x2B {left pad, right pad} (0/1)]
 //                [v24: p[205..244] per-type zone bindings, 4x2x5B [et][pad][up,down,left,right,center] button codes;
-//                 lizard map accepts the LZ_BTN_*PAD_* zone trigger bits]
+//                 lizard map accepts LZ_BTN_PAD_ZONE trigger bits, up to 64 bindings]
 #define WB_PAYLEN 243
 // first settings field of the per-type trackpad zone bindings
 #define PAD_MAP_FIELD0 104
+#define PAD_MAP_FIELD_END (PAD_MAP_FIELD0 + ET_COUNT * 2 * PAD_ZONES)
 // The blob send is drop-on-full (never blocks loop), so the vendor TX FIFO MUST be able to hold a whole blob
 // -- otherwise tud_vendor_write_available() never reaches the frame size and EVERY frame is dropped (blank
 // panel / stale mappings). The Makefile sets -DCFG_TUD_VENDOR_TX_BUFSIZE=256; guard it here so a build without
@@ -1152,8 +1153,9 @@ void webusbPoll()
 				// 104..143: per-type trackpad zone binding, field = 104 + et*10 + pad*5 + zone; value =
 				// a button code (0 = nothing, up to 20). 96..101 belong to RF recovery.
 				if (f >= PAD_MAP_FIELD0 &&
-				    f < PAD_MAP_FIELD0 + ET_COUNT * PAD_ZONES * 2) {
-					uint8_t i = (uint8_t)(f - PAD_MAP_FIELD0),
+				    f < PAD_MAP_FIELD_END) {
+					uint8_t i = (uint8_t)(f -
+							      PAD_MAP_FIELD0),
 						et = (uint8_t)(i / 10),
 						pad = (uint8_t)((i % 10) / 5),
 						z = (uint8_t)(i % 5);

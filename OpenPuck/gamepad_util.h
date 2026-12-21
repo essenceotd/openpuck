@@ -62,15 +62,21 @@ void padStickBlend(uint32_t b, int16_t lpx, int16_t lpy, int16_t rpx,
 		   int16_t rpy, int16_t *lx, int16_t *ly, int16_t *rx,
 		   int16_t *ry);
 
-// Trackpad click -> button mapping (WebUI g_padDpad). A pad counts as clicked on the hardware click bit OR
-// on a "soft press": finger pressure past PAD_PRESS_ON while touched, held until it falls under PAD_PRESS_OFF.
-// Native Steam does the same (never waits for the hardware click), which is why waiting for the click bit felt
-// much heavier. A clicked pad presses ONE button chosen by the
-// dominant axis of the finger position at the moment the click starts: left pad -> D-pad, right pad ->
-// Y/A/X/B (up/down/left/right). A press in the middle of the pad is its own zone: Select on the left pad,
-// Start on the right. The click bit is consumed so the host doesn't also see a pad click. The
-// direction stays latched until the click releases, so dragging mid-click can't flip it. slot keys the
-// latch (round-robin polling interleaves slots); b is the TB_* word, returned with the mapping applied.
+// Press + zone latch for one trackpad. A pad counts as pressed on the hardware click OR on a "soft press":
+// finger pressure past PAD_PRESS_ON while touched, held until it falls under PAD_PRESS_OFF. The zone (PZ_*)
+// is picked by the dominant axis of the finger at press time and stays latched until release, so dragging
+// mid-press can't flip it. Returns 1 + zone while pressed, 0 when not; *edge is set on press and release.
+struct PadPress {
+	uint8_t latch;
+	bool down;
+};
+uint8_t padPressUpdate(PadPress &st, bool hwClick, bool touched, int16_t x,
+		       int16_t y, int16_t pressure, bool *edge);
+
+// Trackpad press -> button mapping (WebUI g_padDpad), using padPressUpdate(). Native Steam fires on the soft
+// press too; waiting for the hardware click felt much heavier. Each latched zone presses the button code in
+// g_padMap. The click bit is consumed so the host doesn't also see a pad click. slot keys the latch
+// (round-robin polling interleaves slots); b is the TB_* word, returned with the mapping applied.
 uint32_t padDpadApply(uint8_t slot, uint32_t b, int16_t lpx, int16_t lpy,
 		      int16_t rpx, int16_t rpy, int16_t lpress, int16_t rpress);
 

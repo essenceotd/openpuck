@@ -3,6 +3,8 @@
 #include "triton.h"
 #include "config.h"
 #include "usb_tx.h"
+#include "gamepad_util.h"
+#include "haptics.h"
 #include <string.h>
 
 // Evaluate the binding table for ONE controller's button word, merging its keyboard/mouse-button/
@@ -71,14 +73,57 @@ static void lizardEvalSlot(uint64_t buttons, uint8_t &outMod,
 	}
 }
 
-// Add the virtual stick-deflection bits so bindings can trigger on left-stick direction.
-// The LZ_BTN_LSTICK_* flags live on bits 28..31, which OVERLAP real controller inputs: bit 28 = right
-// grip touch, bit 29 = left grip touch (PROTOCOL.md §8). Merely holding the controller sets the grip
-// bits, which would masquerade as an L-stick deflection and fire the bound key. Clear the top 4 bits of
-// the physical word (grips are not a bindable lizard input) so these flags reflect ONLY stick deflection.
-static uint64_t lizardButtons(const PuckInput &in)
+static PadPress g_lzPad[NSLOT][2];
+
+// Every trigger/hold bit the map references. Pad zones are tracked only for a pad that some binding uses, so
+// an unbound pad keeps its click and never fires the click haptic on a soft press.
+static uint64_t lizardMapInputs()
 {
-	uint64_t buttons = (uint64_t)in.buttons;
+	uint64_t m = 0;
+	for (uint8_t i = 0; i < g_lizardMap.count; i++) {
+		const LizardBinding &b = g_lizardMap.bindings[i];
+		if (b.outType != LZ_OUT_NONE &&
+		    b.outType != LZ_OUT_MOUSE_AXIS &&
+		    b.outType != LZ_OUT_SCROLL)
+			m |= b.trigMask | b.holdMask;
+	}
+	return m;
+}
+
+static uint64_t lizardPadZones(uint8_t slot, const PuckInput &in, uint64_t used,
+			       uint64_t buttons)
+{
+	static const uint32_t CLICK[2] = { TB_LPADC, TB_RPADC };
+	static const uint32_t TOUCH[2] = { TB_LPADT, TB_RPADT };
+	const int16_t px[2] = { in.lpx, in.rpx };
+	const int16_t py[2] = { in.lpy, in.rpy };
+	const int16_t pr[2] = { in.lpress, in.rpress };
+
+	for (int pad = 0; pad < 2; pad++) {
+		PadPress &st = g_lzPad[slot][pad];
+		if (!(used & LZ_BTN_PAD_ZONES(pad))) {
+			st.latch = 0;
+			st.down = false;
+			continue;
+		}
+		bool edge;
+		uint8_t latch =
+			padPressUpdate(st, (in.buttons & CLICK[pad]) != 0,
+				       (in.buttons & TOUCH[pad]) != 0, px[pad],
+				       py[pad], pr[pad], &edge);
+		buttons &= ~(uint64_t)CLICK[pad];
+		if (edge)
+			padClickHaptic(slot, (uint8_t)pad);
+		if (latch)
+			buttons |= LZ_BTN_PAD_ZONE(pad, latch - 1);
+	}
+	return buttons;
+}
+
+// Physical button word plus the virtual stick-direction and pad-zone trigger bits.
+static uint64_t lizardButtons(uint8_t slot, const PuckInput &in, uint64_t used)
+{
+	uint64_t buttons = lizardPadZones(slot, in, used, (uint64_t)in.buttons);
 	if (in.lx > 12000)
 		buttons |= LZ_BTN_LSTICK_RT;
 	if (in.lx < -12000)
@@ -148,11 +193,13 @@ void rfLizard(Adafruit_USBD_HID *mdev, Adafruit_USBD_HID *kdev, uint8_t mrid,
 	bool doLpadScroll = false;
 	uint8_t consumerBits = 0;
 
+	const uint64_t used = lizardMapInputs();
 	for (int s = 0; s < NSLOT; s++) {
 		if (!g_slot[s].used)
 			continue;
-		lizardEvalSlot(lizardButtons(g_in[s]), outMod, outKeys, nKeys,
-			       outMBtn, consumerBits, mouseSrc, doLpadScroll);
+		lizardEvalSlot(lizardButtons((uint8_t)s, g_in[s], used), outMod,
+			       outKeys, nKeys, outMBtn, consumerBits, mouseSrc,
+			       doLpadScroll);
 	}
 
 	// ---- pads + sticks -> mouse motion ----
@@ -348,6 +395,7 @@ void rfLizardRelease(Adafruit_USBD_HID *mdev, Adafruit_USBD_HID *kdev,
 	// Zero the integrators + last-sent shadows so re-entry starts clean (no cursor fling from stale
 	// velocity, and held keys/buttons re-send correctly on the next rfLizard pass).
 	memset(g_pm, 0, sizeof g_pm);
+	memset(g_lzPad, 0, sizeof g_lzPad);
 	for (int s = 0; s < NSLOT; s++) {
 		ply[s] = 0;
 		plt[s] = false;

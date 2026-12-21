@@ -471,6 +471,17 @@ Lizard binding wire format (16 bytes), matching `LizardBinding` in `lizard_map.h
 [12..15] holdMask u32 LE  (button bits: all-of guard)
 ```
 
+From status-blob version 20 the native map uses 24-byte records with 64-bit masks (opcodes as of version 21;
+version 20 used one lower): `0x17` dumps it,
+`0x18 <idx> <outType> <outData[7]> <trigMask u64 LE> <holdMask u64 LE>` sets one binding, `0x19` commits and
+`0x1A` resets (each echoing `0xAA <count> <count×24 bytes>`). The low 32 mask bits are the controller's
+button word; above it sit virtual inputs: bits 32–35 left-stick right / left / down / up, 36–39 the same for
+the right stick, and from version 24 bits 40–49 the trackpad press zones, `40 + pad*5 + zone` (pad 0 left,
+1 right; zones up, down, left, right, center). A zone is pressed by the same soft-press-or-click rule as the
+press-to-button mapping above. While any binding uses a pad's zones, that pad's click bit is consumed.
+Version 24 also raises the map from 32 to 64 bindings. The 16-byte ops above stay for older panels; they
+carry only the left-stick bits (folded onto bits 28–31) and drop every other virtual input.
+
 > Lizard-map commands and the `0xAA` reply were renumbered from `0x0D–0x11`/`0xA7` on the merges with
 > `main`, which had independently claimed `0x0D–0x10`, `0xA7` (bond export) and `0xA8` (flight
 > recorder).
